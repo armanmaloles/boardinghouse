@@ -23,7 +23,6 @@ function Login() {
       <SignedIn>
         <UserButton />
       </SignedIn>
-
     </header>
   );
 }

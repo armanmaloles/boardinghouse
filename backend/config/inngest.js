@@ -3,7 +3,7 @@ import { connectDB } from "./db.js";
 import { User } from "../models/user.model.js"; // Import the User model
 
 // Create a client to send and receive events
-export const inngest = new Inngest({ id: "slack-clone" });
+export const inngest = new Inngest({ id: "bording-house" });
 
 const syncUser = inngest.createFunction(
   { id: "sync-user" },
