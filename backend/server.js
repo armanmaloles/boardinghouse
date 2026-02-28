@@ -9,7 +9,6 @@ import { clerkMiddleware } from '@clerk/express'
 import { serve } from "inngest/express";
 import { inngest, functions } from "./config/inngest.js";
 
-
 const app = express();
 app.use(cors());
 app.use(clerkMiddleware())

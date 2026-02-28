@@ -20,8 +20,28 @@ const syncUser = inngest.createFunction(
     };
 
     await User.create(newUser);
+  },
+);
 
-  }
+const updateUserInDB = inngest.createFunction(
+  { id: "update-user-in-db" },
+  { event: "clerk/user.updated" },
+  async ({ event }) => {
+    await connectDB();
+
+    const { id, email_addresses, first_name, last_name } = event.data;
+
+    const updatedData = {
+      email: email_addresses[0]?.email_address,
+      name: `${first_name || ""} ${last_name || ""}`.trim(),
+    };
+
+    await User.findOneAndUpdate(
+      { clerkId: id },
+      { $set: updatedData },
+      { new: true, runValidators: true }
+    );
+  },
 );
 
 const deleteUserFromDB = inngest.createFunction(
@@ -31,9 +51,8 @@ const deleteUserFromDB = inngest.createFunction(
     await connectDB();
     const { id } = event.data;
     await User.deleteOne({ clerkId: id });
-
-  }
+  },
 );
 
 // Create an empty array where we'll export future Inngest functions
-export const functions = [syncUser, deleteUserFromDB];
+export const functions = [syncUser, updateUserInDB, deleteUserFromDB];
