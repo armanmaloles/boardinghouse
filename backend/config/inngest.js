@@ -27,7 +27,7 @@ const updateUserInDB = inngest.createFunction(
   { id: "update-user-in-db" },
   { event: "clerk/user.updated" },
   async ({ event }) => {
-    await connectDB();
+    await connectDB();  
 
     const { id, email_addresses, first_name, last_name } = event.data;
 

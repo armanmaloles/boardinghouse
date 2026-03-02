@@ -1,84 +1,56 @@
 import Billing from "../models/billing.model.js";
+import Tenant from "../models/tenant.model.js";
 
-// CREATE BILL
-export const createBilling = async (req, res) => {
+// Generate bills for all active tenants
+export const generateMonthlyBills = async (req, res) => {
   try {
-    const { tenantId, month, rentAmount, utilities, dueDate } = req.body;
+    const { month, dueDate } = req.body;
 
-    const totalAmount = rentAmount + (utilities || 0);
+    // Fetch active tenants
+    const activeTenants = await Tenant.find({ isActive: true });
 
-    // Check if a billing already exists for this tenant for the given month
-    const existingBilling = await Billing.findOne({ tenantId, month });
-    if (existingBilling) {
-      return res
-        .status(400)
-        .json({ message: "Billing for this tenant and month already exists." });
+    if (!activeTenants.length) {
+      return res.status(404).json({ success: false, message: "No active tenants" });
     }
 
-    const billing = await Billing.create({
-      tenantId,
-      month,
-      rentAmount,
-      utilities,
-      totalAmount,
-      dueDate,
-    });
-
-    res.status(201).json(billing);
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-};
-
-// GET ALL BILLINGS
-export const getBillings = async (req, res) => {
-  try {
-    const billings = await Billing.find().populate("tenantId");
-    res.json(billings);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// GET SINGLE BILLING
-export const getBillingById = async (req, res) => {
-  try {
-    const billing = await Billing.findById(req.params.id).populate("tenantId");
-
-    if (!billing) {
-      return res.status(404).json({ message: "Billing not found" });
+    // Prevent duplicates
+    const existingBills = await Billing.find({ month });
+    if (existingBills.length > 0) {
+      return res.status(400).json({ success: false, message: "Bills already generated for this month" });
     }
 
-    res.json(billing);
+    // Create bills
+    const bills = await Promise.all(
+      activeTenants.map((tenant) =>
+        Billing.create({
+          tenantId: tenant._id,
+          month,
+          amount: tenant.monthlyRent,
+          dueDate,
+          status: "Pending",
+        })
+      )
+    );
+
+    res.status(201).json({ success: true, bills });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error(error);
+    res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
-// UPDATE STATUS (Mark as Paid)
-export const updateBillingStatus = async (req, res) => {
+// Mark overdue bills (can be called from cron)
+export const markOverdueBills = async () => {
   try {
-    const billing = await Billing.findById(req.params.id);
+    const today = new Date();
 
-    if (!billing) {
-      return res.status(404).json({ message: "Billing not found" });
-    }
+    const result = await Billing.updateMany(
+      { status: "Pending", dueDate: { $lt: today } },
+      { $set: { status: "Overdue" } }
+    );
 
-    billing.status = req.body.status || billing.status;
-    await billing.save();
-
-    res.json(billing);
+    console.log(`Overdue bills updated: ${result.modifiedCount}`);
   } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// DELETE BILLING
-export const deleteBilling = async (req, res) => {
-  try {
-    await Billing.findByIdAndDelete(req.params.id);
-    res.json({ message: "Billing deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Error updating overdue bills:", error);
   }
 };

@@ -3,35 +3,44 @@ import Tenant from "../models/tenant.model.js";
 
 export const createTenant = async (req, res) => {
   try {
-    const { email } = req.body;
+    const { userId } = req.auth(); 
 
-    const existingEmail = await Tenant.findOne({ email });
-    if (existingEmail) {
-      return res.status(400).json({
-        success: false,
-        message: "Email already exists",
-      });
-    }
+    const tenant = await Tenant.create({
+      ...req.body,
+      ownerId: userId,
+      isActive: req.body.status === "Active", 
+    });
 
-    const tenant = new Tenant(req.body);
-    await tenant.save();
-
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Tenant created successfully",
       data: tenant,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+
+    if (error.code === 11000) {
+      const field = Object.keys(error.keyPattern)[0];
+      let message = "Duplicate value already exists";
+      if (field === "email") message = "Email already exists";
+      if (field === "roomNumber") message = "Room Number already exists";
+      if (field === "contactNumber") message = "Contact Number already exists";
+      return res.status(400).json({ success: false, message });
+    }
+
+    if (error.name === "ValidationError") {
+      const messages = Object.values(error.errors).map((err) => err.message);
+      return res.status(400).json({ success: false, message: messages.join(", ") });
+    }
+
+    return res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
 export const getTenants = async (req, res) => {
   try {
-    const tenants = await Tenant.find().sort({ moveInDate: -1 });
+    const { userId } = req.auth();
+
+    const tenants = await Tenant.find({ ownerId: userId }).sort({ moveInDate: -1 });
 
     res.status(200).json({
       success: true,
@@ -39,79 +48,52 @@ export const getTenants = async (req, res) => {
       data: tenants,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch tenants",
-    });
+    res.status(500).json({ success: false, message: "Failed to fetch tenants" });
   }
 };
 
 export const getTenantById = async (req, res) => {
   try {
+    const { userId } = req.auth();
     const { id } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid tenant ID",
-      });
+      return res.status(400).json({ success: false, message: "Invalid tenant ID" });
     }
 
-    const tenant = await Tenant.findById(id);
+    const tenant = await Tenant.findOne({ _id: id, ownerId: userId });
 
     if (!tenant) {
-      return res.status(404).json({
-        success: false,
-        message: "Tenant not found",
-      });
+      return res.status(404).json({ success: false, message: "Tenant not found" });
     }
 
-    res.status(200).json({
-      success: true,
-      data: tenant,
-    });
+    res.status(200).json({ success: true, data: tenant });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
+    res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
 export const updateTenant = async (req, res) => {
   try {
+    const { userId } = req.auth();
     const { id } = req.params;
-    const { email } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid tenant ID",
-      });
+      return res.status(400).json({ success: false, message: "Invalid tenant ID" });
     }
 
-    const existingEmail = await Tenant.findOne({
-      email,
-      _id: { $ne: id }, 
-    });
-
-    if (existingEmail) {
-      return res.status(400).json({
-        success: false,
-        message: "Email already exists",
-      });
+    if (req.body.status) {
+      req.body.isActive = req.body.status === "Active";
     }
 
-    const tenant = await Tenant.findByIdAndUpdate(id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const tenant = await Tenant.findOneAndUpdate(
+      { _id: id, ownerId: userId },
+      req.body,
+      { runValidators: true, returnDocument: "after" }
+    );
 
     if (!tenant) {
-      return res.status(404).json({
-        success: false,
-        message: "Tenant not found",
-      });
+      return res.status(404).json({ success: false, message: "Tenant not found" });
     }
 
     res.status(200).json({
@@ -120,41 +102,30 @@ export const updateTenant = async (req, res) => {
       data: tenant,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    if (error.code === 11000) {
+      return res.status(400).json({ success: false, message: "Duplicate field value" });
+    }
+    res.status(400).json({ success: false, message: error.message });
   }
 };
 
 export const deleteTenant = async (req, res) => {
   try {
+    const { userId } = req.auth();
     const { id } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid tenant ID",
-      });
+      return res.status(400).json({ success: false, message: "Invalid tenant ID" });
     }
 
-    const tenant = await Tenant.findByIdAndDelete(id);
+    const tenant = await Tenant.findOneAndDelete({ _id: id, ownerId: userId });
 
     if (!tenant) {
-      return res.status(404).json({
-        success: false,
-        message: "Tenant not found",
-      });
+      return res.status(404).json({ success: false, message: "Tenant not found" });
     }
 
-    res.status(200).json({
-      success: true,
-      message: "Tenant deleted successfully",
-    });
+    res.status(200).json({ success: true, message: "Tenant deleted successfully" });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
+    res.status(500).json({ success: false, message: "Server error" });
   }
 };

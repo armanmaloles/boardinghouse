@@ -7,31 +7,15 @@ const billingSchema = new mongoose.Schema(
       ref: "Tenant",
       required: true,
     },
-    month: {
-      type: String, // Example: "2026-01"
-      required: true,
-    },
-    rentAmount: {
-      type: Number,
-      required: true,
-    },
-    utilities: {
-      type: Number,
-      default: 0,
-    },
-    totalAmount: {
-      type: Number,
-      required: true,
-    },
+    month: { type: String, required: true }, // e.g., "March 2026"
+    amount: { type: Number, required: true },
+    dueDate: { type: Date, required: true },
     status: {
       type: String,
-      enum: ["Paid", "Pending", "Overdue"],
+      enum: ["Pending", "Paid", "Overdue"],
       default: "Pending",
     },
-    dueDate: {
-      type: Date,
-      required: true,
-    },
+    paidAt: { type: Date },
   },
   { timestamps: true }
 );
@@ -40,5 +24,4 @@ const billingSchema = new mongoose.Schema(
 billingSchema.index({ tenantId: 1, month: 1 }, { unique: true });
 
 const Billing = mongoose.model("Billing", billingSchema);
-
 export default Billing;

@@ -6,37 +6,76 @@ const tenantSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      set: (v) => v.replace(/\s+/g, " ").trim(), // clean multiple spaces
     },
+
     contactNumber: {
       type: String,
       required: true,
+      trim: true,
+      set: (value) => {
+        if (!value) return value;
+        value = value.replace(/[\s-]/g, ""); // Remove spaces & dashes
+        if (value.startsWith("+63")) return "0" + value.slice(3); // +63 -> 09
+        return value;
+      },
+      match: [
+        /^09\d{9}$/,
+        "Contact number must be a valid PH mobile number (09XXXXXXXXX)",
+      ],
     },
+
     email: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
+      trim: true,
     },
+
     roomNumber: {
       type: String,
       required: true,
+      trim: true,
     },
+
     monthlyRent: {
       type: Number,
       required: true,
+      min: [0, "Monthly rent cannot be negative"],
     },
+
     moveInDate: {
       type: Date,
       required: true,
     },
+
     status: {
       type: String,
       enum: ["Active", "Moved Out", "Pending"],
       default: "Active",
     },
+
+    ownerId: {
+      type: String, // Clerk user ID
+      required: true,
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
+
+// ✅ Compound unique indexes
+tenantSchema.index({ email: 1, ownerId: 1 }, { unique: true });
+tenantSchema.index({ contactNumber: 1, ownerId: 1 }, { unique: true });
+
+// ✅ Pre-save hook: sync isActive with status
+tenantSchema.pre("save", function () {
+  this.isActive = this.status === "Active";
+});
 
 const Tenant = mongoose.model("Tenant", tenantSchema);
 

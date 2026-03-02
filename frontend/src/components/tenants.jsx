@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
+import { useAuth } from "@clerk/clerk-react";
 
 const Tenants = () => {
+  const { getToken } = useAuth();
+
   const [tenants, setTenants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -10,6 +13,7 @@ const Tenants = () => {
   const [submitting, setSubmitting] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editingId, setEditingId] = useState(null);
+
   const [newTenant, setNewTenant] = useState({
     fullName: "",
     contactNumber: "",
@@ -20,21 +24,47 @@ const Tenants = () => {
     status: "Pending",
   });
 
+  const getApi = async () => {
+    const token = await getToken();
+    return axios.create({
+      baseURL: "http://localhost:5000/api",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  };
 
   const closeModal = () => {
     setShowModal(false);
     setNewTenant({
       fullName: "",
-      roomNumber: "",
       contactNumber: "",
       email: "",
+      roomNumber: "",
       monthlyRent: "",
       moveInDate: "",
       status: "Pending",
     });
-    submitting && setSubmitting(false);
     setEditMode(false);
     setEditingId(null);
+    submitting && setSubmitting(false);
+  };
+
+  const fetchTenants = async () => {
+    setLoading(true);
+    try {
+      const api = await getApi();
+      const res = await api.get("/tenants");
+      setTenants(res.data.data);
+    } catch (error) {
+      if (error.response?.status === 401) {
+        setError("Unauthorized. Please login.");
+      } else {
+        setError("Failed to load tenants");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleAddTenant = async (e) => {
@@ -42,41 +72,36 @@ const Tenants = () => {
     setSubmitting(true);
 
     try {
-      if (editMode && editingId) {
-        await axios.put(`http://localhost:5000/api/tenants/${editingId}`, {
-          fullName: newTenant.fullName,
-          contactNumber: newTenant.contactNumber,
-          email: newTenant.email,
-          roomNumber: newTenant.roomNumber,
-          monthlyRent: Number(newTenant.monthlyRent),
-          moveInDate: newTenant.moveInDate,
-          status: newTenant.status,
-        });
+      const api = await getApi();
 
+      if (editMode && editingId) {
+        await api.put(`/tenants/${editingId}`, {
+          ...newTenant,
+          monthlyRent: Number(newTenant.monthlyRent),
+        });
         toast.success("Tenant updated successfully");
       } else {
-        await axios.post("http://localhost:5000/api/tenants", {
-          fullName: newTenant.fullName,
-          contactNumber: newTenant.contactNumber,
-          email: newTenant.email,
-          roomNumber: newTenant.roomNumber,
+        await api.post("/tenants", {
+          ...newTenant,
           monthlyRent: Number(newTenant.monthlyRent),
-          moveInDate: newTenant.moveInDate,
-          status: newTenant.status,
         });
-
         toast.success("Tenant added successfully");
       }
 
       await fetchTenants();
       closeModal();
     } catch (error) {
-      toast.error(error.response?.data?.message || (editMode ? "Failed to update tenant" : "Failed to add tenant"));
+      toast.error(
+        error.response?.data?.message ||
+          (editMode
+            ? "Failed to update tenant"
+            : "Failed to add tenant")
+      );
     } finally {
       setSubmitting(false);
     }
   };
-  
+
   const handleEdit = (tenant) => {
     setNewTenant({
       fullName: tenant.fullName || "",
@@ -84,39 +109,37 @@ const Tenants = () => {
       email: tenant.email || "",
       roomNumber: tenant.roomNumber || "",
       monthlyRent: tenant.monthlyRent || "",
-      moveInDate: tenant.moveInDate ? tenant.moveInDate.split("T")[0] : "",
+      moveInDate: tenant.moveInDate
+        ? tenant.moveInDate.split("T")[0]
+        : "",
       status: tenant.status || "Pending",
     });
+
     setEditingId(tenant._id);
     setEditMode(true);
     setShowModal(true);
   };
 
   const handleDelete = async (tenantId) => {
-    const ok = window.confirm("Are you sure you want to delete this tenant?");
+    const ok = window.confirm(
+      "Are you sure you want to delete this tenant?"
+    );
     if (!ok) return;
+
     try {
       setSubmitting(true);
-      await axios.delete(`http://localhost:5000/api/tenants/${tenantId}`);
+      const api = await getApi();
+      await api.delete(`/tenants/${tenantId}`);
+
       toast.success("Tenant deleted");
       await fetchTenants();
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to delete tenant");
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to delete tenant"
+      );
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const fetchTenants = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get("http://localhost:5000/api/tenants");
-      setTenants(res.data.data || res.data);
-    } catch (error) {
-      console.error(error.response?.data || error.message);
-      setError("Failed to load tenants");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -124,21 +147,20 @@ const Tenants = () => {
     fetchTenants();
   }, []);
 
-  if (loading) return <div style={styles.center}>Loading tenants...</div>;
-  if (error) return <div style={styles.error}>{error}</div>;
+  if (loading)
+    return <div style={styles.center}>Loading tenants...</div>;
+
+  if (error)
+    return <div style={styles.error}>{error}</div>;
 
   return (
     <div style={styles.container}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 20,
-        }}
-      >
+      <div style={styles.headerTop}>
         <h2 style={styles.title}>Tenant List</h2>
-        <button style={styles.addBtn} onClick={() => setShowModal(true)}>
+        <button
+          style={styles.addBtn}
+          onClick={() => setShowModal(true)}
+        >
           + Add Tenant
         </button>
       </div>
@@ -149,14 +171,15 @@ const Tenants = () => {
         <div style={styles.grid}>
           {tenants.map((tenant) => (
             <div key={tenant._id} style={styles.card}>
-              <div style={styles.header}>
+              <div style={styles.cardHeader}>
                 <h3>{tenant.fullName}</h3>
-                <div style={styles.headerRight}>
+                <div>
                   <span
                     style={{
                       ...styles.status,
-                      backgroundColor: getStatusColor(tenant.status),
-                      marginRight: 10,
+                      backgroundColor: getStatusColor(
+                        tenant.status
+                      ),
                     }}
                   >
                     {tenant.status}
@@ -164,13 +187,17 @@ const Tenants = () => {
                   <div style={styles.actions}>
                     <button
                       style={styles.actionBtn}
-                      onClick={() => handleEdit(tenant)}
+                      onClick={() =>
+                        handleEdit(tenant)
+                      }
                     >
                       Edit
                     </button>
                     <button
                       style={styles.deleteBtn}
-                      onClick={() => handleDelete(tenant._id)}
+                      onClick={() =>
+                        handleDelete(tenant._id)
+                      }
                     >
                       Delete
                     </button>
@@ -179,21 +206,15 @@ const Tenants = () => {
               </div>
 
               <div style={styles.info}>
-                <p>
-                  <strong>Room:</strong> {tenant.roomNumber}
-                </p>
-                <p>
-                  <strong>Contact number:</strong> {tenant.contactNumber}
-                </p>
-                <p>
-                  <strong>Email:</strong> {tenant.email || "N/A"}
-                </p>
-                <p>
-                  <strong>Monthly Rent:</strong> ₱{tenant.monthlyRent}
-                </p>
+                <p><strong>Room:</strong> {tenant.roomNumber}</p>
+                <p><strong>Contact:</strong> {tenant.contactNumber}</p>
+                <p><strong>Email:</strong> {tenant.email || "N/A"}</p>
+                <p><strong>Rent:</strong> ₱{tenant.monthlyRent}</p>
                 <p>
                   <strong>Move In:</strong>{" "}
-                  {new Date(tenant.moveInDate).toLocaleDateString()}
+                  {new Date(
+                    tenant.moveInDate
+                  ).toLocaleDateString()}
                 </p>
               </div>
             </div>
@@ -202,87 +223,64 @@ const Tenants = () => {
       )}
 
       {showModal && (
-        <div style={styles.modalOverlay} onMouseDown={closeModal}>
-          <div
-            style={styles.modalCard}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <div style={styles.modalHeader}>
-              <h3 style={{ margin: 0 }}>{editMode ? "Edit Tenant" : "Add Tenant"}</h3>
-              <button style={styles.closeBtn} onClick={closeModal}>
-                ✕
-              </button>
-            </div>
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalCard}>
+            <h3>
+              {editMode ? "Edit Tenant" : "Add Tenant"}
+            </h3>
 
             <form onSubmit={handleAddTenant}>
-              <div style={styles.formRow}>
-                <label style={styles.label}>Full name</label>
-                <input
-                  style={styles.input}
-                  value={newTenant.fullName}
-                  onChange={(e) =>
-                    setNewTenant({ ...newTenant, fullName: e.target.value })
-                  }
-                  required
-                />
-              </div>
-              <div style={styles.formRow}>
-                <label style={styles.label}>Room number</label>
-                <input
-                  style={styles.input}
-                  value={newTenant.roomNumber}
-                  onChange={(e) =>
-                    setNewTenant({ ...newTenant, roomNumber: e.target.value })
-                  }
-                  required
-                />
-              </div>
-              <div style={styles.formRow}>
-                <label style={styles.label}>Contact number</label>
-                <input
-                  style={styles.input}
-                  value={newTenant.contactNumber}
-                  onChange={(e) =>
-                    setNewTenant({
-                      ...newTenant,
-                      contactNumber: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div style={styles.formRow}>
-                <label style={styles.label}>Email</label>
-                <input
-                  style={styles.input}
-                  type="email"
-                  value={newTenant.email}
-                  onChange={(e) =>
-                    setNewTenant({ ...newTenant, email: e.target.value })
-                  }
-                />
-              </div>
+              {[
+                "fullName",
+                "roomNumber",
+                "contactNumber",
+                "email",
+              ].map((field) => (
+                <div key={field} style={styles.formRow}>
+                  <label style={styles.label}>
+                    {formatLabel(field)}
+                  </label>
+                  <input
+                    style={{ ...styles.input, marginBottom: 0 }}
+                    value={newTenant[field]}
+                    onChange={(e) =>
+                      setNewTenant({
+                        ...newTenant,
+                        [field]: e.target.value,
+                      })
+                    }
+                    required={field !== "contactNumber" && field !== "email"}
+                  />
+                </div>
+              ))}
 
               <div style={styles.formRow}>
                 <label style={styles.label}>Monthly Rent</label>
                 <input
                   type="number"
-                  style={styles.input}
+                  style={{ ...styles.input, marginBottom: 0 }}
                   value={newTenant.monthlyRent}
                   onChange={(e) =>
-                    setNewTenant({ ...newTenant, monthlyRent: e.target.value })
+                    setNewTenant({
+                      ...newTenant,
+                      monthlyRent: e.target.value,
+                    })
                   }
                   required
                 />
               </div>
 
               <div style={styles.formRow}>
-                <label style={styles.label}>Move In Date</label>
+                <label style={styles.label}>Move In</label>
                 <input
                   type="date"
-                  style={styles.input}
+                  style={{ ...styles.input, marginBottom: 0 }}
                   value={newTenant.moveInDate}
                   onChange={(e) =>
-                    setNewTenant({ ...newTenant, moveInDate: e.target.value })
+                    setNewTenant({
+                      ...newTenant,
+                      moveInDate: e.target.value,
+                    })
                   }
                   required
                 />
@@ -291,10 +289,13 @@ const Tenants = () => {
               <div style={styles.formRow}>
                 <label style={styles.label}>Status</label>
                 <select
-                  style={styles.input}
+                  style={{ ...styles.input, marginBottom: 0 }}
                   value={newTenant.status}
                   onChange={(e) =>
-                    setNewTenant({ ...newTenant, status: e.target.value })
+                    setNewTenant({
+                      ...newTenant,
+                      status: e.target.value,
+                    })
                   }
                 >
                   <option value="Pending">Pending</option>
@@ -303,8 +304,11 @@ const Tenants = () => {
                 </select>
               </div>
 
-              <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
-                <button type="submit" style={styles.btnPrimary}>
+              <div style={{ marginTop: 10 }}>
+                <button
+                  type="submit"
+                  style={styles.btnPrimary}
+                >
                   {editMode ? "Update" : "Add"}
                 </button>
                 <button
@@ -323,154 +327,92 @@ const Tenants = () => {
   );
 };
 
-
 const getStatusColor = (status) => {
-  switch (status) {
-    case "Active":
-      return "#22c55e";
-    case "Moved Out":
-      return "#ef4444";
-    case "Pending":
-      return "#f59e0b";
-    default:
-      return "#6b7280";
-  }
+  if (status === "Active") return "#22c55e";
+  if (status === "Moved Out") return "#ef4444";
+  return "#f59e0b";
+};
+
+const formatLabel = (field) => {
+  return field
+    .replace(/([A-Z])/g, " $1")
+    .replace(/^./, (s) => s.toUpperCase())
+    .replace(/Full Name/, "Full Name");
 };
 
 const styles = {
-  container: {
-    padding: "40px",
-    minHeight: "100vh",
-    background: "#f4f6f9",
-  },
-  title: {
-    marginBottom: "30px",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-    gap: "20px",
-  },
-  card: {
-    background: "#ffffff",
-    padding: "20px",
-    borderRadius: "14px",
-    boxShadow: "0 6px 20px rgba(0,0,0,0.05)",
-  },
-  header: {
+  container: { padding: 40, background: "#f4f6f9" },
+  headerTop: {
     display: "flex",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "15px",
+    marginBottom: 20,
   },
-  headerRight: {
+  title: { margin: 0 },
+  grid: {
+    display: "grid",
+    gridTemplateColumns:
+      "repeat(auto-fill, minmax(320px, 1fr))",
+    gap: 20,
+  },
+  card: {
+    background: "#fff",
+    padding: 20,
+    borderRadius: 14,
+  },
+  cardHeader: {
     display: "flex",
-    alignItems: "center",
-  },
-  actions: {
-    display: "flex",
-    gap: 8,
-  },
-  actionBtn: {
-    background: "transparent",
-    border: "1px solid #60a5fa",
-    color: "#2563eb",
-    padding: "6px 10px",
-    borderRadius: 8,
-    cursor: "pointer",
-    fontSize: 13,
-  },
-  deleteBtn: {
-    background: "#ef4444",
-    border: "none",
-    color: "#fff",
-    padding: "6px 10px",
-    borderRadius: 8,
-    cursor: "pointer",
-    fontSize: 13,
+    justifyContent: "space-between",
   },
   status: {
-    padding: "6px 12px",
-    borderRadius: "20px",
+    padding: "4px 10px",
+    borderRadius: 20,
     color: "#fff",
-    fontSize: "12px",
-    fontWeight: "bold",
+    fontSize: 12,
   },
-  info: {
-    fontSize: "14px",
-    lineHeight: "1.6",
+  actions: { display: "flex", gap: 6, marginTop: 8 },
+  actionBtn: { padding: 6 },
+  deleteBtn: {
+    background: "#ef4444",
+    color: "#fff",
+    border: "none",
+    padding: 6,
   },
-  center: {
-    textAlign: "center",
-    padding: "50px",
-  },
-  error: {
-    textAlign: "center",
-    padding: "50px",
-    color: "red",
-  },
+  info: { marginTop: 10 },
   addBtn: {
     background: "#2563eb",
     color: "#fff",
     border: "none",
-    padding: "10px 14px",
-    borderRadius: 8,
-    cursor: "pointer",
-    fontWeight: 600,
+    padding: "8px 12px",
   },
   modalOverlay: {
     position: "fixed",
     inset: 0,
-    background: "rgba(2,6,23,0.4)",
+    background: "rgba(0,0,0,0.3)",
     display: "grid",
     placeItems: "center",
-    zIndex: 60,
-    padding: 20,
   },
   modalCard: {
-    width: "100%",
-    maxWidth: 560,
     background: "#fff",
-    borderRadius: 12,
     padding: 20,
-    boxShadow: "0 8px 30px rgba(2,6,23,0.12)",
+    borderRadius: 12,
+    width: 520,
+    boxShadow: "0 8px 24px rgba(16,24,40,0.1)",
   },
-  modalHeader: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  closeBtn: {
-    background: "transparent",
-    border: "none",
-    fontSize: 18,
-    cursor: "pointer",
-  },
-  formRow: { marginBottom: 10 },
-  label: { display: "block", marginBottom: 6, fontSize: 13, color: "#334155" },
-  input: {
-    width: "100%",
-    padding: "10px 12px",
-    borderRadius: 8,
-    border: "1px solid #e6edf6",
-  },
+  formRow: { display: "flex", alignItems: "center", gap: 12, marginBottom: 10 },
+  label: { width: 120, color: "#111827", fontSize: 14, fontWeight: 600 },
+  input: { flex: 1, padding: 8, marginBottom: 8, borderRadius: 6, border: "1px solid #e5e7eb" },
   btnPrimary: {
     background: "#2563eb",
     color: "#fff",
     border: "none",
-    padding: "10px 14px",
-    borderRadius: 8,
-    cursor: "pointer",
-    fontWeight: 600,
+    padding: 8,
+    marginRight: 8,
   },
   btnSecondary: {
-    background: "transparent",
-    border: "1px solid #cbd5e1",
-    padding: "10px 14px",
-    borderRadius: 8,
-    cursor: "pointer",
+    padding: 8,
   },
+  center: { textAlign: "center", padding: 50 },
+  error: { color: "red", textAlign: "center", padding: 50 },
 };
 
 export default Tenants;
