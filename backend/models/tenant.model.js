@@ -13,6 +13,7 @@ const tenantSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      unique: true, // ✅ globally unique
       set: (value) => {
         if (!value) return value;
         value = value.replace(/[\s-]/g, ""); // Remove spaces & dashes
@@ -56,7 +57,7 @@ const tenantSchema = new mongoose.Schema(
     },
 
     ownerId: {
-      type: String, // Clerk user ID
+      type: String, 
       required: true,
     },
 
@@ -68,15 +69,13 @@ const tenantSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// ✅ Compound unique indexes
 tenantSchema.index({ email: 1, ownerId: 1 }, { unique: true });
 tenantSchema.index({ contactNumber: 1, ownerId: 1 }, { unique: true });
 
-// ✅ Pre-save hook: sync isActive with status
 tenantSchema.pre("save", function () {
   this.isActive = this.status === "Active";
 });
 
-const Tenant = mongoose.model("Tenant", tenantSchema);
+export const Tenant = mongoose.model("Tenant", tenantSchema);
 
-export default Tenant;
+ 

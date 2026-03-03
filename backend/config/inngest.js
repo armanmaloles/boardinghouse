@@ -1,8 +1,7 @@
 import { Inngest } from "inngest";
 import { connectDB } from "./db.js";
-import { User } from "../models/user.model.js"; // Import the User model
+import { User } from "../models/user.model.js"; 
 
-// Create a client to send and receive events
 export const inngest = new Inngest({ id: "bording-house" });
 
 const syncUser = inngest.createFunction(
@@ -39,7 +38,7 @@ const updateUserInDB = inngest.createFunction(
     await User.findOneAndUpdate(
       { clerkId: id },
       { $set: updatedData },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
   },
 );
@@ -54,5 +53,4 @@ const deleteUserFromDB = inngest.createFunction(
   },
 );
 
-// Create an empty array where we'll export future Inngest functions
 export const functions = [syncUser, updateUserInDB, deleteUserFromDB];

@@ -1,0 +1,150 @@
+import React, { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import { useAuth } from "@clerk/clerk-react";
+
+const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const Payments = () => {
+  const { getToken } = useAuth();
+
+  const [tenants, setTenants] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const getApi = async () => {
+    const token = await getToken();
+    return axios.create({ baseURL: "http://localhost:5000/api", headers: { Authorization: `Bearer ${token}` } });
+  };
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const api = await getApi();
+      const tRes = await api.get("/tenants");
+      const pRes = await api.get("/payments");
+
+      // Payments UI should only list active tenants vertically
+      const tenantsData = tRes.data?.data ?? tRes.data ?? [];
+      const activeTenants = tenantsData.filter((t) => t.isActive !== false);
+
+      setTenants(activeTenants);
+      setPayments(pRes.data?.data ?? pRes.data ?? []);
+    } catch (error) {
+      console.error("Error loading payments", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchData(); }, []);
+
+  const year = new Date().getFullYear();
+  const monthKeys = Array.from({ length: 12 }, (_, i) => `${year}-${String(i+1).padStart(2, "0")}`);
+
+  const paymentMap = useMemo(() => {
+    const map = {};
+    payments.forEach((p) => {
+      if (!p || !p.tenant) return;
+      map[`${p.tenant._id}_${p.month}`] = p;
+    });
+    return map;
+  }, [payments]);
+  const [confirming, setConfirming] = useState(null); // { tenantId, monthKey, currentPaid }
+
+  const toggleCell = async (tenantId, monthKey, newPaid) => {
+    try {
+      const api = await getApi();
+      const existing = paymentMap[`${tenantId}_${monthKey}`];
+
+      if (existing) {
+        await api.put(`/payments/${existing._id}`, { paid: newPaid });
+      } else {
+        await api.post(`/payments`, { tenantId, month: monthKey, paid: newPaid });
+      }
+
+      setConfirming(null);
+      await fetchData();
+    } catch (err) {
+      console.error("Failed to toggle cell", err);
+      setConfirming(null);
+    }
+  };
+
+  if (loading) return <div style={{ padding: 12 }}>Loading...</div>;
+
+  return (
+    <div style={{ padding: 12 }}>
+      <h2 style={{ marginTop: 0 }}>Payments Matrix</h2>
+
+      <div style={{ overflow: "auto", border: "1px solid #e5e7eb", borderRadius: 8 }}>
+        <table style={{ borderCollapse: "collapse", minWidth: 900, width: "100%" }}>
+          <thead>
+            <tr>
+              <th style={{ position: "sticky", left: 0, top: 0, zIndex: 3, background: "#fff", padding: 12 }}></th>
+              {monthKeys.map((mk, i) => (
+                <th key={mk} style={{ position: "sticky", top: 0, background: "#111827", color: "#fff", padding: 12, minWidth: 100 }}>
+                  <div style={{ textAlign: "center" }}>{months[i]}<div style={{ fontSize: 12 }}>{year}</div></div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody>
+            {tenants.map((t) => (
+              <tr key={t._id}>
+                <td style={{ position: "sticky", left: 0, background: "#fff", padding: 12, borderRight: "1px solid #e5e7eb" }}>
+                  <div style={{ fontWeight: 700 }}>{t.fullName}</div>
+                  <div style={{ fontSize: 12, color: "#6b7280" }}>{t.roomNumber}</div>
+                </td>
+
+                {monthKeys.map((mk) => {
+                  const payment = paymentMap[`${t._id}_${mk}`];
+                  const paid = payment?.paid;
+                  const isConfirming = confirming && confirming.tenantId === t._id && confirming.monthKey === mk;
+                  const bg = paid ? "#d1fae5" : "#f3f4f6";
+
+                  return (
+                    <td key={mk} style={{ padding: 8 }}>
+                      {isConfirming ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>
+                          <div style={{ fontSize: 13, color: "#111827" }}>
+                            Change to {confirming.currentPaid ? "Unpaid" : "Paid"}?
+                          </div>
+                          <div style={{ display: "flex", gap: 8 }}>
+                            <button
+                              onClick={() => toggleCell(t._id, mk, !confirming.currentPaid)}
+                              style={{ padding: "6px 8px", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6 }}
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              onClick={() => setConfirming(null)}
+                              style={{ padding: "6px 8px", background: "#ef4444", color: "#fff", border: "none", borderRadius: 6 }}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          onClick={() => setConfirming({ tenantId: t._id, monthKey: mk, currentPaid: !!paid })}
+                          style={{ cursor: "pointer", background: bg, padding: 10, borderRadius: 6, textAlign: "center", minWidth: 48 }}
+                          title={payment ? `Paid: ${payment.paid}` : "No payment record"}
+                        >
+                          <div style={{ fontWeight: 700, color: paid ? "#065f46" : "#b91c1c", fontSize: 16 }}>{paid ? "✓" : "✕"}</div>
+                        </div>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+export default Payments;
+               

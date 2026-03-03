@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Tenant from "../models/tenant.model.js";
+import { Tenant } from "../models/tenant.model.js";
 
 export const createTenant = async (req, res) => {
   try {
@@ -22,7 +22,6 @@ export const createTenant = async (req, res) => {
       const field = Object.keys(error.keyPattern)[0];
       let message = "Duplicate value already exists";
       if (field === "email") message = "Email already exists";
-      if (field === "roomNumber") message = "Room Number already exists";
       if (field === "contactNumber") message = "Contact Number already exists";
       return res.status(400).json({ success: false, message });
     }
@@ -103,7 +102,11 @@ export const updateTenant = async (req, res) => {
     });
   } catch (error) {
     if (error.code === 11000) {
-      return res.status(400).json({ success: false, message: "Duplicate field value" });
+      const field = Object.keys(error.keyPattern)[0];
+      let message = "Duplicate value already exists";
+      if (field === "email") message = "Email already exists";
+      if (field === "contactNumber") message = "Contact Number already exists";
+      return res.status(400).json({ success: false, message });
     }
     res.status(400).json({ success: false, message: error.message });
   }
