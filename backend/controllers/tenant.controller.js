@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Tenant } from "../models/tenant.model.js";
+import { Payment } from "../models/payment.model.js";
 
 export const createTenant = async (req, res) => {
   try {
@@ -93,6 +94,27 @@ export const updateTenant = async (req, res) => {
 
     if (!tenant) {
       return res.status(404).json({ success: false, message: "Tenant not found" });
+    }
+
+    // If tenant was marked as moved out, compute and save lastPaidMonth for analytics.
+    if (req.body.status === "Moved Out") {
+      try {
+        // Find latest paid payment for this tenant (month format YYYY-MM sorts lexicographically)
+        const latestPaid = await Payment.findOne({ tenant: tenant._id, paid: true }).sort({ month: -1 }).lean();
+
+        if (latestPaid && latestPaid.month) {
+          tenant.lastPaidMonth = latestPaid.month;
+        } else if (tenant.moveInDate) {
+          const d = new Date(tenant.moveInDate);
+          const moveInKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          tenant.lastPaidMonth = moveInKey;
+        }
+
+        // Save the tenant document with the new lastPaidMonth
+        await tenant.save();
+      } catch (err) {
+        console.error('Error setting lastPaidMonth for moved out tenant', err);
+      }
     }
 
     res.status(200).json({

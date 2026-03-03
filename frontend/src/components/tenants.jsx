@@ -24,6 +24,8 @@ const Tenants = () => {
     moveInDate: "",
     status: "Pending",
   });
+  const [movedOutWarning, setMovedOutWarning] = useState(false);
+  const [lockedMovedOut, setLockedMovedOut] = useState(false);
 
   const getApi = async () => {
     const token = await getToken();
@@ -76,6 +78,11 @@ const Tenants = () => {
       const api = await getApi();
 
       if (editMode && editingId) {
+        if (lockedMovedOut && newTenant.status !== "Moved Out") {
+          toast.error("Cannot change status of a moved-out tenant back to Active or Pending.");
+          setSubmitting(false);
+          return;
+        }
         await api.put(`/tenants/${editingId}`, {
           ...newTenant,
           monthlyRent: Number(newTenant.monthlyRent),
@@ -119,6 +126,10 @@ const Tenants = () => {
     setEditingId(tenant._id);
     setEditMode(true);
     setShowModal(true);
+    // lock status if tenant already moved out
+    const isMovedOut = tenant.status === "Moved Out";
+    setLockedMovedOut(isMovedOut);
+    setMovedOutWarning(false);
   };
 
   const handleDelete = async (tenantId) => {
@@ -335,19 +346,25 @@ const Tenants = () => {
                 <label style={{ ...styles.label, width: width < 480 ? "100%" : styles.label.width }}>Status</label>
                 <select
                   style={{ ...styles.input, marginBottom: 0 }}
-                  value={newTenant.status}
-                  onChange={(e) =>
-                    setNewTenant({
-                      ...newTenant,
-                      status: e.target.value,
-                    })
-                  }
+                    value={newTenant.status}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNewTenant({ ...newTenant, status: val });
+                      setMovedOutWarning(val === "Moved Out");
+                    }}
+                    disabled={lockedMovedOut}
                 >
                   <option value="Pending">Pending</option>
                   <option value="Active">Active</option>
                   <option value="Moved Out">Moved Out</option>
                 </select>
               </div>
+
+                {movedOutWarning && (
+                  <div style={{ color: '#b91c1c', marginTop: 6, fontSize: 13 }}>
+                    Warning: marking a tenant as "Moved Out" is permanent — they cannot be changed back to "Active" or "Pending".
+                  </div>
+                )}
 
               <div style={{ marginTop: 10 }}>
                 <button

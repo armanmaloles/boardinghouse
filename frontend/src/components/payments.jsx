@@ -82,15 +82,15 @@ const Payments = () => {
   const isMobile = width < 768;
 
   return (
-    <div style={{ padding: 12 }}>
-      <h2 style={{ marginTop: 0 }}>Payments Matrix</h2>
+    <div>
+      <h2 style={{ marginTop: 0 }}>Payments</h2>
 
       {!isMobile ? (
         <div style={{ overflow: "auto", border: "1px solid #e5e7eb", borderRadius: 8 }}>
           <table style={{ borderCollapse: "collapse", minWidth: 900, width: "100%" }}>
             <thead>
               <tr>
-                  <th style={{ position: "sticky", left: 0, top: 0, zIndex: 3, background: "#fff", padding: 12, textAlign: 'left' }}>Tenant</th>
+                  <th style={{ position: "sticky", left: 0, top: 0, zIndex: 3, background: "#fff", padding: 12, textAlign: 'left' }}>Active Tenant</th>
                 {monthKeys.map((mk, i) => (
                   <th key={mk} style={{ position: "sticky", top: 0, background: "#111827", color: "#fff", padding: 12, minWidth: 100 }}>
                     <div style={{ textAlign: "center" }}>{months[i]}<div style={{ fontSize: 12 }}>{year}</div></div>
@@ -104,7 +104,7 @@ const Payments = () => {
                 <tr key={t._id} style={{ borderBottom: "1px solid #e5e7eb" }}>
                   <td style={{ position: "sticky", left: 0, background: "#fff", padding: 12, borderRight: "1px solid #e5e7eb", borderBottom: "1px solid #e5e7eb" }}>
                     <div style={{ fontWeight: 700 }}>{t.fullName}</div>
-                    <div style={{ fontSize: 12, color: "#6b7280" }}>{t.monthlyRent}</div>
+                    <div style={{ fontSize: 12, color: "#6b7280" }}>₱{Number(t.monthlyRent || 0).toLocaleString()}</div>
                   </td>
 
                   {monthKeys.map((mk) => {
@@ -113,9 +113,15 @@ const Payments = () => {
                     const isConfirming = confirming && confirming.tenantId === t._id && confirming.monthKey === mk;
                     const bg = paid ? "#d1fae5" : "#f3f4f6";
 
+                    // compute tenant move-in month key (YYYY-MM)
+                    const moveInKey = t.moveInDate ? `${new Date(t.moveInDate).getFullYear()}-${String(new Date(t.moveInDate).getMonth()+1).padStart(2,'0')}` : null;
+                    const beforeMoveIn = moveInKey ? mk < moveInKey : false;
+
                     return (
                       <td key={mk} style={{ padding: 8, borderBottom: "1px solid #e5e7eb" }}>
-                        {isConfirming ? (
+                        {beforeMoveIn ? (
+                          <div style={{ color: '#6b7280', textAlign: 'center', padding: 8 }}>-</div>
+                        ) : isConfirming ? (
                           <div style={{ display: "flex", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
                             <div style={{ fontSize: 13, color: "#111827", marginRight: 6 }}>
                               Change to {!confirming.currentPaid ? "Paid" : "Unpaid"}?
@@ -157,9 +163,9 @@ const Payments = () => {
           {tenants.map((t) => (
             <div key={t._id} style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-                <div>
+                  <div>
                   <div style={{ fontWeight: 700 }}>{t.fullName}</div>
-                  <div style={{ fontSize: 12, color: "#6b7280" }}>{t.monthlyRent}</div>
+                  <div style={{ fontSize: 12, color: "#6b7280" }}>₱{Number(t.monthlyRent || 0).toLocaleString()}</div>
                 </div>
                 <div style={{ fontSize: 12, color: "#6b7280" }}>Year {year}</div>
               </div>
@@ -171,9 +177,14 @@ const Payments = () => {
                   const isConfirming = confirming && confirming.tenantId === t._id && confirming.monthKey === mk;
                   const bg = paid ? "#d1fae5" : "#f3f4f6";
 
+                  const moveInKey = t.moveInDate ? `${new Date(t.moveInDate).getFullYear()}-${String(new Date(t.moveInDate).getMonth()+1).padStart(2,'0')}` : null;
+                  const beforeMoveIn = moveInKey ? mk < moveInKey : false;
+
                   return (
                     <div key={mk} style={{ minWidth: 84 }}>
-                      {isConfirming ? (
+                      {beforeMoveIn ? (
+                        <div style={{ textAlign: 'center', padding: 10, color: '#6b7280' }}>{months[i].slice(0,3)}<div style={{fontSize:12}}> -</div></div>
+                      ) : isConfirming ? (
                         <div style={{ display: "flex", flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
                           <div style={{ fontSize: 12, marginRight: 6 }}>Change to {!confirming.currentPaid ? "Paid" : "Unpaid"}?</div>
                           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>

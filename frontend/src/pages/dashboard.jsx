@@ -3,6 +3,7 @@ import Tenants from "../components/tenants";
 import { useNavigate } from "react-router";
 import { UserButton, useAuth } from "@clerk/clerk-react";
 import Payments from "../components/payments";
+import Analytics from "../components/analytics";
 import "./dashboard.css";
 
 const Dashboard = () => {
@@ -42,6 +43,13 @@ const Dashboard = () => {
         >
           Payments
         </button>
+        <button
+          className={view === "analytics" ? "dh-action active" : "dh-action"}
+          onClick={() => setView("analytics")}
+          style={view === "analytics" ? styles.activeBtn : styles.btn}
+        >
+          Analytics
+        </button>
       </div>
 
       {/* RIGHT SIDE */}
@@ -52,6 +60,7 @@ const Dashboard = () => {
 
     {view === "tenants" && <Tenants />}
     {view === "payments" && <Payments />}
+    {view === "analytics" && <Analytics />}
   </div>
 );
 };

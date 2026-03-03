@@ -51,6 +51,13 @@ const tenantSchema = new mongoose.Schema(
       required: true,
     },
 
+    // The last month the tenant is considered paid (format: "YYYY-MM").
+    // Populated when a tenant is marked Moved Out so analytics can use it.
+    lastPaidMonth: {
+      type: String,
+      default: null,
+    },
+
     status: {
       type: String,
       enum: ["Active", "Moved Out", "Pending"],
