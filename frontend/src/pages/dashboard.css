@@ -1,0 +1,30 @@
+.dh-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dh-left{display:flex;align-items:center}
+.dh-user{display:flex;align-items:center}
+.dh-action{padding:8px 12px;border-radius:8px;background:#fff;border:1px solid #e5e7eb;cursor:pointer}
+.dh-action.active{background:#2563eb;color:#fff;border-color:#2563eb}
+
+/* Make the UserButton slightly larger and align with action buttons */
+.dh-user > * { /* wrapper targets the Clerk UserButton component */
+  transform: scale(1.15);
+  transform-origin: center right;
+}
+.dh-user button, .dh-user [role="button"]{
+  min-height:44px;
+  min-width:44px;
+  border-radius:8px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 300px){
+  .dh-header{flex-direction:column;align-items:stretch;gap:10px}
+  .dh-left{justify-content:flex-start}
+  .dh-user{justify-content:flex-end}
+  .dh-action{flex:1;padding:10px;border-radius:10px}
+}
+
+@media (max-width:420px){
+  .dh-header{padding:8px 0}
+  .dh-action{font-size:14px;padding:10px 8px}
+}
+

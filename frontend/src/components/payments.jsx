@@ -10,6 +10,7 @@ const Payments = () => {
   const [tenants, setTenants] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
 
   const getApi = async () => {
     const token = await getToken();
@@ -37,6 +38,12 @@ const Payments = () => {
   };
 
   useEffect(() => { fetchData(); }, []);
+
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const year = new Date().getFullYear();
   const monthKeys = Array.from({ length: 12 }, (_, i) => `${year}-${String(i+1).padStart(2, "0")}`);
@@ -72,76 +79,122 @@ const Payments = () => {
 
   if (loading) return <div style={{ padding: 12 }}>Loading...</div>;
 
+  const isMobile = width < 768;
+
   return (
     <div style={{ padding: 12 }}>
       <h2 style={{ marginTop: 0 }}>Payments Matrix</h2>
 
-      <div style={{ overflow: "auto", border: "1px solid #e5e7eb", borderRadius: 8 }}>
-        <table style={{ borderCollapse: "collapse", minWidth: 900, width: "100%" }}>
-          <thead>
-            <tr>
-              <th style={{ position: "sticky", left: 0, top: 0, zIndex: 3, background: "#fff", padding: 12 }}></th>
-              {monthKeys.map((mk, i) => (
-                <th key={mk} style={{ position: "sticky", top: 0, background: "#111827", color: "#fff", padding: 12, minWidth: 100 }}>
-                  <div style={{ textAlign: "center" }}>{months[i]}<div style={{ fontSize: 12 }}>{year}</div></div>
-                </th>
+      {!isMobile ? (
+        <div style={{ overflow: "auto", border: "1px solid #e5e7eb", borderRadius: 8 }}>
+          <table style={{ borderCollapse: "collapse", minWidth: 900, width: "100%" }}>
+            <thead>
+              <tr>
+                  <th style={{ position: "sticky", left: 0, top: 0, zIndex: 3, background: "#fff", padding: 12, textAlign: 'left' }}>Tenant</th>
+                {monthKeys.map((mk, i) => (
+                  <th key={mk} style={{ position: "sticky", top: 0, background: "#111827", color: "#fff", padding: 12, minWidth: 100 }}>
+                    <div style={{ textAlign: "center" }}>{months[i]}<div style={{ fontSize: 12 }}>{year}</div></div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+
+            <tbody>
+              {tenants.map((t) => (
+                <tr key={t._id} style={{ borderBottom: "1px solid #e5e7eb" }}>
+                  <td style={{ position: "sticky", left: 0, background: "#fff", padding: 12, borderRight: "1px solid #e5e7eb", borderBottom: "1px solid #e5e7eb" }}>
+                    <div style={{ fontWeight: 700 }}>{t.fullName}</div>
+                    <div style={{ fontSize: 12, color: "#6b7280" }}>{t.monthlyRent}</div>
+                  </td>
+
+                  {monthKeys.map((mk) => {
+                    const payment = paymentMap[`${t._id}_${mk}`];
+                    const paid = payment?.paid;
+                    const isConfirming = confirming && confirming.tenantId === t._id && confirming.monthKey === mk;
+                    const bg = paid ? "#d1fae5" : "#f3f4f6";
+
+                    return (
+                      <td key={mk} style={{ padding: 8, borderBottom: "1px solid #e5e7eb" }}>
+                        {isConfirming ? (
+                          <div style={{ display: "flex", flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
+                            <div style={{ fontSize: 13, color: "#111827", marginRight: 6 }}>
+                              Change to {!confirming.currentPaid ? "Paid" : "Unpaid"}?
+                            </div>
+                            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                              <button
+                                onClick={() => toggleCell(t._id, mk, !confirming.currentPaid)}
+                                style={{ padding: "6px 10px", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6 }}
+                              >
+                                Yes
+                              </button>
+                              <button
+                                onClick={() => setConfirming(null)}
+                                style={{ padding: "6px 10px", background: "#ef4444", color: "#fff", border: "none", borderRadius: 6 }}
+                              >
+                                No
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            onClick={() => setConfirming({ tenantId: t._id, monthKey: mk, currentPaid: !!paid })}
+                            style={{ cursor: "pointer", background: bg, padding: 10, borderRadius: 6, textAlign: "center", minWidth: 48 }}
+                            title={payment ? `Paid: ${payment.paid}` : "No payment record"}
+                          >
+                            <div style={{ fontWeight: 700, color: paid ? "#065f46" : "#b91c1c", fontSize: 16 }}>{paid ? "✓" : "✕"}</div>
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
               ))}
-            </tr>
-          </thead>
-
-          <tbody>
-            {tenants.map((t) => (
-              <tr key={t._id}>
-                <td style={{ position: "sticky", left: 0, background: "#fff", padding: 12, borderRight: "1px solid #e5e7eb" }}>
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {tenants.map((t) => (
+            <div key={t._id} style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                <div>
                   <div style={{ fontWeight: 700 }}>{t.fullName}</div>
-                  <div style={{ fontSize: 12, color: "#6b7280" }}>{t.roomNumber}</div>
-                </td>
+                  <div style={{ fontSize: 12, color: "#6b7280" }}>{t.monthlyRent}</div>
+                </div>
+                <div style={{ fontSize: 12, color: "#6b7280" }}>Year {year}</div>
+              </div>
 
-                {monthKeys.map((mk) => {
+              <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 6 }}>
+                {monthKeys.map((mk, i) => {
                   const payment = paymentMap[`${t._id}_${mk}`];
                   const paid = payment?.paid;
                   const isConfirming = confirming && confirming.tenantId === t._id && confirming.monthKey === mk;
                   const bg = paid ? "#d1fae5" : "#f3f4f6";
 
                   return (
-                    <td key={mk} style={{ padding: 8 }}>
+                    <div key={mk} style={{ minWidth: 84 }}>
                       {isConfirming ? (
-                        <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>
-                          <div style={{ fontSize: 13, color: "#111827" }}>
-                            Change to {confirming.currentPaid ? "Unpaid" : "Paid"}?
-                          </div>
-                          <div style={{ display: "flex", gap: 8 }}>
-                            <button
-                              onClick={() => toggleCell(t._id, mk, !confirming.currentPaid)}
-                              style={{ padding: "6px 8px", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6 }}
-                            >
-                              Confirm
-                            </button>
-                            <button
-                              onClick={() => setConfirming(null)}
-                              style={{ padding: "6px 8px", background: "#ef4444", color: "#fff", border: "none", borderRadius: 6 }}
-                            >
-                              Cancel
-                            </button>
+                        <div style={{ display: "flex", flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
+                          <div style={{ fontSize: 12, marginRight: 6 }}>Change to {!confirming.currentPaid ? "Paid" : "Unpaid"}?</div>
+                          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                            <button onClick={() => toggleCell(t._id, mk, !confirming.currentPaid)} style={{ padding: "6px 8px", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6 }}>Yes</button>
+                            <button onClick={() => setConfirming(null)} style={{ padding: "6px 8px", background: "#ef4444", color: "#fff", border: "none", borderRadius: 6 }}>No</button>
                           </div>
                         </div>
                       ) : (
-                        <div
-                          onClick={() => setConfirming({ tenantId: t._id, monthKey: mk, currentPaid: !!paid })}
-                          style={{ cursor: "pointer", background: bg, padding: 10, borderRadius: 6, textAlign: "center", minWidth: 48 }}
-                          title={payment ? `Paid: ${payment.paid}` : "No payment record"}
-                        >
-                          <div style={{ fontWeight: 700, color: paid ? "#065f46" : "#b91c1c", fontSize: 16 }}>{paid ? "✓" : "✕"}</div>
+                        <div onClick={() => setConfirming({ tenantId: t._id, monthKey: mk, currentPaid: !!paid })} style={{ cursor: "pointer", background: bg, padding: 10, borderRadius: 6, textAlign: "center" }}>
+                          <div style={{ fontWeight: 700, color: paid ? "#065f46" : "#b91c1c", fontSize: 16 }}>{months[i].slice(0,3)}</div>
+                          <div style={{ fontSize: 12 }}>{paid ? "✓" : "✕"}</div>
                         </div>
                       )}
-                    </td>
+                    </div>
                   );
                 })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

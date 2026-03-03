@@ -108,6 +108,11 @@ export const updateTenant = async (req, res) => {
       if (field === "contactNumber") message = "Contact Number already exists";
       return res.status(400).json({ success: false, message });
     }
+    if (error.name === "ValidationError") {
+      const messages = Object.values(error.errors).map((err) => err.message);
+      return res.status(400).json({ success: false, message: messages.join(", ") });
+    }
+
     res.status(400).json({ success: false, message: error.message });
   }
 };

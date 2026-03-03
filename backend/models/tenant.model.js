@@ -31,6 +31,7 @@ const tenantSchema = new mongoose.Schema(
       required: true,
       lowercase: true,
       trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Email must be a valid email address"],
     },
 
     roomNumber: {

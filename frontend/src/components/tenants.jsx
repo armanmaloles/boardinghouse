@@ -13,6 +13,7 @@ const Tenants = () => {
   const [submitting, setSubmitting] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1200);
 
   const [newTenant, setNewTenant] = useState({
     fullName: "",
@@ -147,6 +148,12 @@ const Tenants = () => {
     fetchTenants();
   }, []);
 
+  useEffect(() => {
+    const onResize = () => setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
   if (loading)
     return <div style={styles.center}>Loading tenants...</div>;
 
@@ -168,54 +175,67 @@ const Tenants = () => {
       {tenants.length === 0 ? (
         <p>No tenants found.</p>
       ) : (
-        <div style={styles.grid}>
+        <div
+          style={{
+            ...styles.grid,
+            gridTemplateColumns:
+              width < 480
+                ? "1fr"
+                : width < 900
+                ? "repeat(auto-fill, minmax(240px, 1fr))"
+                : "repeat(auto-fill, minmax(320px, 1fr))",
+          }}
+        >
           {tenants.map((tenant) => (
             <div key={tenant._id} style={styles.card}>
-              <div style={styles.cardHeader}>
-                <h3>{tenant.fullName}</h3>
-                <div>
-                  <span
-                    style={{
-                      ...styles.status,
-                      backgroundColor: getStatusColor(
-                        tenant.status
-                      ),
-                    }}
-                  >
-                    {tenant.status}
-                  </span>
-                  <div style={styles.actions}>
-                    <button
-                      style={styles.actionBtn}
-                      onClick={() =>
-                        handleEdit(tenant)
-                      }
+                <div style={styles.cardHeader}>
+                  <h3 style={styles.name}>{tenant.fullName}</h3>
+                  <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+                    <span
+                      style={{
+                        ...styles.status,
+                        backgroundColor: getStatusColor(
+                          tenant.status
+                        ),
+                      }}
                     >
-                      Edit
-                    </button>
-                    <button
-                      style={styles.deleteBtn}
-                      onClick={() =>
-                        handleDelete(tenant._id)
-                      }
-                    >
-                      Delete
-                    </button>
+                      {tenant.status}
+                    </span>
+                    <div style={styles.actions}>
+                      <button
+                        onClick={() => handleEdit(tenant)}
+                        aria-label="Edit tenant"
+                        title="Edit"
+                        style={styles.iconBtn}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111827" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 20h9" />
+                          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => handleDelete(tenant._id)}
+                        aria-label="Delete tenant"
+                        title="Delete"
+                        style={styles.iconBtnDanger}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          <path d="M10 11v6" />
+                          <path d="M14 11v6" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
 
               <div style={styles.info}>
-                <p><strong>Room:</strong> {tenant.roomNumber}</p>
-                <p><strong>Contact:</strong> {tenant.contactNumber}</p>
-                <p><strong>Email:</strong> {tenant.email || "N/A"}</p>
-                <p><strong>Rent:</strong> ₱{tenant.monthlyRent}</p>
-                <p>
-                  <strong>Move In:</strong>{" "}
-                  {new Date(
-                    tenant.moveInDate
-                  ).toLocaleDateString()}
-                </p>
+                <p style={styles.infoRow}><strong>Room:</strong> <span style={styles.infoVal}>{tenant.roomNumber}</span></p>
+                <p style={styles.infoRow}><strong>Contact:</strong> <span style={styles.infoVal}>{tenant.contactNumber}</span></p>
+                <p style={styles.infoRow}><strong>Email:</strong> <span style={styles.infoVal}>{tenant.email || "N/A"}</span></p>
+                <p style={styles.infoRow}><strong>Rent:</strong> <span style={styles.infoVal}>₱{tenant.monthlyRent}</span></p>
+                <p style={styles.infoRow}><strong>Move In:</strong> <span style={styles.infoVal}>{new Date(tenant.moveInDate).toLocaleDateString()}</span></p>
               </div>
             </div>
           ))}
@@ -224,7 +244,7 @@ const Tenants = () => {
 
       {showModal && (
         <div style={styles.modalOverlay}>
-          <div style={styles.modalCard}>
+          <div style={{ ...styles.modalCard, padding: width < 480 ? 12 : styles.modalCard.padding }}>
             <h3>
               {editMode ? "Edit Tenant" : "Add Tenant"}
             </h3>
@@ -236,8 +256,15 @@ const Tenants = () => {
                 "contactNumber",
                 "email",
               ].map((field) => (
-                <div key={field} style={styles.formRow}>
-                  <label style={styles.label}>
+                <div
+                  key={field}
+                  style={{
+                    ...styles.formRow,
+                    flexDirection: width < 480 ? "column" : styles.formRow.display === "flex" ? "row" : styles.formRow.flexDirection,
+                    alignItems: width < 480 ? "stretch" : styles.formRow.alignItems,
+                  }}
+                >
+                  <label style={{ ...styles.label, width: width < 480 ? "100%" : styles.label.width }}>
                     {formatLabel(field)}
                   </label>
                   <input
@@ -254,8 +281,14 @@ const Tenants = () => {
                 </div>
               ))}
 
-              <div style={styles.formRow}>
-                <label style={styles.label}>Monthly Rent</label>
+              <div
+                style={{
+                  ...styles.formRow,
+                  flexDirection: width < 480 ? "column" : styles.formRow.display === "flex" ? "row" : styles.formRow.flexDirection,
+                  alignItems: width < 480 ? "stretch" : styles.formRow.alignItems,
+                }}
+              >
+                <label style={{ ...styles.label, width: width < 480 ? "100%" : styles.label.width }}>Monthly Rent</label>
                 <input
                   type="number"
                   style={{ ...styles.input, marginBottom: 0 }}
@@ -270,8 +303,14 @@ const Tenants = () => {
                 />
               </div>
 
-              <div style={styles.formRow}>
-                <label style={styles.label}>Move In</label>
+              <div
+                style={{
+                  ...styles.formRow,
+                  flexDirection: width < 480 ? "column" : styles.formRow.display === "flex" ? "row" : styles.formRow.flexDirection,
+                  alignItems: width < 480 ? "stretch" : styles.formRow.alignItems,
+                }}
+              >
+                <label style={{ ...styles.label, width: width < 480 ? "100%" : styles.label.width }}>Move In</label>
                 <input
                   type="date"
                   style={{ ...styles.input, marginBottom: 0 }}
@@ -286,8 +325,14 @@ const Tenants = () => {
                 />
               </div>
 
-              <div style={styles.formRow}>
-                <label style={styles.label}>Status</label>
+              <div
+                style={{
+                  ...styles.formRow,
+                  flexDirection: width < 480 ? "column" : styles.formRow.display === "flex" ? "row" : styles.formRow.flexDirection,
+                  alignItems: width < 480 ? "stretch" : styles.formRow.alignItems,
+                }}
+              >
+                <label style={{ ...styles.label, width: width < 480 ? "100%" : styles.label.width }}>Status</label>
                 <select
                   style={{ ...styles.input, marginBottom: 0 }}
                   value={newTenant.status}
@@ -341,7 +386,7 @@ const formatLabel = (field) => {
 };
 
 const styles = {
-  container: { padding: 40, background: "#f4f6f9" },
+  container: { padding: "12px 5px", background: "#f4f6f9" },
   headerTop: {
     display: "flex",
     justifyContent: "space-between",
@@ -351,38 +396,56 @@ const styles = {
   grid: {
     display: "grid",
     gridTemplateColumns:
-      "repeat(auto-fill, minmax(320px, 1fr))",
-    gap: 20,
+      "repeat(auto-fill, minmax(280px, 1fr))",
+    gap: 12,
   },
   card: {
     background: "#fff",
-    padding: 20,
-    borderRadius: 14,
+    padding: 12,
+    borderRadius: 10,
   },
   cardHeader: {
     display: "flex",
     justifyContent: "space-between",
+    alignItems: "center",
   },
   status: {
-    padding: "4px 10px",
-    borderRadius: 20,
+    padding: "3px 8px",
+    borderRadius: 16,
     color: "#fff",
-    fontSize: 12,
+    fontSize: 11,
   },
-  actions: { display: "flex", gap: 6, marginTop: 8 },
-  actionBtn: { padding: 6 },
-  deleteBtn: {
-    background: "#ef4444",
-    color: "#fff",
+  actions: { display: "flex", gap: 6, marginTop: 0 },
+  iconBtn: {
+    width: 30,
+    height: 30,
+    display: "inline-grid",
+    placeItems: "center",
+    borderRadius: 6,
+    background: "#f3f4f6",
     border: "none",
-    padding: 6,
+    cursor: "pointer",
+    padding: 4,
   },
-  info: { marginTop: 10 },
+  iconBtnDanger: {
+    width: 30,
+    height: 30,
+    display: "inline-grid",
+    placeItems: "center",
+    borderRadius: 6,
+    background: "#ef4444",
+    border: "none",
+    cursor: "pointer",
+    padding: 4,
+  },
+  info: { marginTop: 8 },
+  infoRow: { margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" },
+  infoVal: { color: "#111827", fontWeight: 500 },
   addBtn: {
     background: "#2563eb",
     color: "#fff",
     border: "none",
-    padding: "8px 12px",
+    padding: "6px 10px",
   },
   modalOverlay: {
     position: "fixed",
@@ -395,7 +458,8 @@ const styles = {
     background: "#fff",
     padding: 20,
     borderRadius: 12,
-    width: 520,
+    width: "90%",
+    maxWidth: 520,
     boxShadow: "0 8px 24px rgba(16,24,40,0.1)",
   },
   formRow: { display: "flex", alignItems: "center", gap: 12, marginBottom: 10 },

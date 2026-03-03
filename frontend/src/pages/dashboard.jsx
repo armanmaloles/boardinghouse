@@ -3,6 +3,7 @@ import Tenants from "../components/tenants";
 import { useNavigate } from "react-router";
 import { UserButton, useAuth } from "@clerk/clerk-react";
 import Payments from "../components/payments";
+import "./dashboard.css";
 
 const Dashboard = () => {
   const { isSignedIn } = useAuth();
@@ -14,30 +15,45 @@ const Dashboard = () => {
   }, [isSignedIn, navigate]);
 
   return (
-    <div style={{ padding: 20 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-        <UserButton />
+  <div className="dh-root" style={{ padding: 20 }}>
+    <div
+      className="dh-header"
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        marginBottom: 16,
+      }}
+    >
+      {/* LEFT SIDE */}
+      <div style={{ display: "flex", gap: 8 }}>
+        <button
+          className={view === "tenants" ? "dh-action active" : "dh-action"}
+          onClick={() => setView("tenants")}
+          style={view === "tenants" ? styles.activeBtn : styles.btn}
+        >
+          Tenants
+        </button>
 
-        <div style={{ display: "flex", gap: 8 }}>
-          <button
-            onClick={() => setView("tenants")}
-            style={view === "tenants" ? styles.activeBtn : styles.btn}
-          >
-            Tenants
-          </button>
-          <button
-            onClick={() => setView("payments")}
-            style={view === "payments" ? styles.activeBtn : styles.btn}
-          >
-            Payments
-          </button>
-        </div>
+        <button
+          className={view === "payments" ? "dh-action active" : "dh-action"}
+          onClick={() => setView("payments")}
+          style={view === "payments" ? styles.activeBtn : styles.btn}
+        >
+          Payments
+        </button>
       </div>
 
-      {view === "tenants" && <Tenants />}
-      {view === "payments" && <Payments />}
+      {/* RIGHT SIDE */}
+      <div className="dh-user" aria-label="user-menu">
+        <UserButton />
+      </div>
     </div>
-  );
+
+    {view === "tenants" && <Tenants />}
+    {view === "payments" && <Payments />}
+  </div>
+);
 };
 
 const styles = {
