@@ -27,7 +27,7 @@ const Dashboard = () => {
       }}
     >
       {/* LEFT SIDE */}
-      <div style={{ display: "flex", gap: 8 }}>
+      <div style={{ display: "flex", gap: 4 }}>
         <button
           className={view === "tenants" ? "dh-action active" : "dh-action"}
           onClick={() => setView("tenants")}

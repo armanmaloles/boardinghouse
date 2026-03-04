@@ -25,6 +25,14 @@
 
 @media (max-width:420px){
   .dh-header{padding:8px 0}
-  .dh-action{font-size:14px;padding:10px 8px}
+  .dh-action{font-size:13px;padding:6px 8px;border-radius:6px}
+  .dh-action.active{padding:6px 8px}
+  .dh-user > * { transform: scale(1.05); }
+}
+
+@media (max-width:360px){
+  .dh-header{gap:8px}
+  .dh-action{font-size:12px;padding:6px 6px;border-radius:6px}
+  .dh-user > * { transform: scale(1); }
 }
 

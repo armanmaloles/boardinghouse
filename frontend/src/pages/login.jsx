@@ -85,7 +85,7 @@ function Login() {
       </section>
 
       <footer className="footer">
-        © {new Date().getFullYear()} Boarding House Manager. All rights reserved.
+        © {new Date().getFullYear()} Boarding House Production. All rights reserved.
       </footer>
     </div>
   );

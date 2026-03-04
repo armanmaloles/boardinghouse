@@ -45,7 +45,8 @@ const Payments = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const year = new Date().getFullYear();
+  const currentYear = new Date().getFullYear();
+  const [year, setYear] = useState(currentYear);
   const monthKeys = Array.from({ length: 12 }, (_, i) => `${year}-${String(i+1).padStart(2, "0")}`);
 
   const paymentMap = useMemo(() => {
@@ -84,6 +85,28 @@ const Payments = () => {
   return (
     <div>
       <h2 style={{ marginTop: 0 }}>Payments</h2>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+        <button
+          onClick={() => setYear((y) => y - 1)}
+          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid #e5e7eb', background: '#fff', cursor: 'pointer' }}
+        >
+          ‹
+        </button>
+        <div style={{ fontWeight: 700 }}>{year}</div>
+        <button
+          onClick={() => setYear((y) => y + 1)}
+          disabled={year >= currentYear}
+          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid #e5e7eb', background: year >= currentYear ? '#f3f4f6' : '#fff', cursor: year >= currentYear ? 'not-allowed' : 'pointer' }}
+        >
+          ›
+        </button>
+        <button
+          onClick={() => setYear(currentYear)}
+          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid #e5e7eb', background: '#fff', cursor: 'pointer' }}
+        >
+          Today
+        </button>
+      </div>
 
       {!isMobile ? (
         <div style={{ overflow: "auto", border: "1px solid #e5e7eb", borderRadius: 8 }}>

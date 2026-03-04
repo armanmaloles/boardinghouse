@@ -86,6 +86,12 @@ export const updateTenant = async (req, res) => {
       req.body.isActive = req.body.status === "Active";
     }
 
+    // fetch existing tenant to detect status transitions
+    const existingTenant = await Tenant.findOne({ _id: id, ownerId: userId }).lean();
+    if (!existingTenant) {
+      return res.status(404).json({ success: false, message: "Tenant not found" });
+    }
+
     const tenant = await Tenant.findOneAndUpdate(
       { _id: id, ownerId: userId },
       req.body,
@@ -96,8 +102,10 @@ export const updateTenant = async (req, res) => {
       return res.status(404).json({ success: false, message: "Tenant not found" });
     }
 
-    // If tenant was marked as moved out, compute and save lastPaidMonth for analytics.
-    if (req.body.status === "Moved Out") {
+    // If tenant was marked as moved out, or was Active and is now set to Pending,
+    // compute and save lastPaidMonth for analytics.
+    const wasActiveToPending = existingTenant.status === "Active" && req.body.status === "Pending";
+    if (req.body.status === "Moved Out" || wasActiveToPending) {
       try {
         // Find latest paid payment for this tenant (month format YYYY-MM sorts lexicographically)
         const latestPaid = await Payment.findOne({ tenant: tenant._id, paid: true }).sort({ month: -1 }).lean();
