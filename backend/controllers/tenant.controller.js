@@ -40,7 +40,8 @@ export const getTenants = async (req, res) => {
   try {
     const { userId } = req.auth();
 
-    const tenants = await Tenant.find({ ownerId: userId }).sort({ moveInDate: -1 });
+    // Return only active tenants sorted oldest -> newest by creation time
+    const tenants = await Tenant.find({ ownerId: userId, isActive: true }).sort({ createdAt: 1 });
 
     res.status(200).json({
       success: true,

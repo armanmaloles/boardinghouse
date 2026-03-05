@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useContext } from "react";
 import { useNavigate } from "react-router";
 import {
   SignedIn,
@@ -9,6 +9,7 @@ import {
   useAuth,
 } from "@clerk/clerk-react";
 import "./landing.css";
+import ThemeContext from "../theme";
 
 function Login() {
   const { isSignedIn } = useAuth();
@@ -26,6 +27,8 @@ function Login() {
         <h2 className="logo">🏠 Boarding House Management System</h2>
 
         <div>
+          <ThemeToggle />
+          &nbsp;
           <SignedOut>
             <SignInButton mode="modal">
               <button className="btn-outline">Sign In</button>
@@ -91,3 +94,17 @@ function Login() {
 }
 
 export default Login;
+
+const ThemeToggle = () => {
+  const { theme, toggleTheme } = useContext(ThemeContext);
+  return (
+    <button
+      onClick={toggleTheme}
+      aria-label="Toggle theme"
+      title={theme === "dark" ? "Switch to light" : "Switch to dark"}
+      style={{ padding: 8, borderRadius: 8, border: "1px solid var(--border)", background: "transparent", cursor: "pointer", color: "var(--text)" }}
+    >
+      {theme === "dark" ? "🌞" : "🌙"}
+    </button>
+  );
+};

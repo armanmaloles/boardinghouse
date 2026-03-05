@@ -93,7 +93,6 @@ const Tenants = () => {
           setSubmitting(false);
           return;
         }
-        // prevent reverting a tenant that was changed Active->Pending
         const stored = typeof window !== "undefined" ? JSON.parse(localStorage.getItem("lockedPending") || "[]") : [];
         if (stored.includes(editingId) && newTenant.status !== "Pending") {
           toast.error("Cannot change status of a tenant that was set to Pending back to Active.");
@@ -104,7 +103,6 @@ const Tenants = () => {
           ...newTenant,
           monthlyRent: Number(newTenant.monthlyRent),
         });
-        // if we changed Active -> Pending, persist lock so it cannot be reverted later
         if (prevStatus === "Active" && newTenant.status === "Pending") {
           try {
             const arr = JSON.parse(localStorage.getItem("lockedPending") || "[]");
@@ -151,13 +149,11 @@ const Tenants = () => {
     setEditingId(tenant._id);
     setEditMode(true);
     setShowModal(true);
-    // lock status if tenant already moved out
     const isMovedOut = tenant.status === "Moved Out";
     setLockedMovedOut(isMovedOut);
     setMovedOutWarning(false);
     setPrevStatus(tenant.status);
     setPendingWarning(false);
-    // check localStorage to see if this tenant was previously locked after an update
     try {
       const arr = JSON.parse(localStorage.getItem("lockedPending") || "[]");
       setLockedPending(arr.includes(tenant._id));
@@ -425,7 +421,6 @@ const Tenants = () => {
                     const val = e.target.value;
                     setNewTenant({ ...newTenant, status: val });
                     setMovedOutWarning(val === "Moved Out");
-                    // show warning only when editing and changing Active -> Pending
                     if (editMode && prevStatus === "Active" && val === "Pending") {
                       setPendingWarning(true);
                     } else {

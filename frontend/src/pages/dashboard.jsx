@@ -10,7 +10,7 @@ import ThemeContext from "../theme";
 const Dashboard = () => {
   const { isSignedIn } = useAuth();
   const navigate = useNavigate();
-  const [view, setView] = useState("tenants"); // "tenants" | "payments"
+  const [view, setView] = useState("tenants"); 
 
   useEffect(() => {
     if (!isSignedIn) navigate("/");
@@ -27,7 +27,6 @@ const Dashboard = () => {
         marginBottom: 16,
       }}
     >
-      {/* LEFT SIDE */}
       <div style={{ display: "flex", gap: 4 }}>
         <button
           className={view === "tenants" ? "dh-action active" : "dh-action"}
@@ -53,7 +52,6 @@ const Dashboard = () => {
         </button>
       </div>
 
-      {/* RIGHT SIDE */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <ThemeToggle />
         <div className="dh-user" aria-label="user-menu">

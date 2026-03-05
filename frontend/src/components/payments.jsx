@@ -6,12 +6,10 @@ const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 
 const Payments = () => {
   const { getToken } = useAuth();
-
   const [tenants, setTenants] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
-
   const getApi = async () => {
     const token = await getToken();
     return axios.create({ baseURL: "http://localhost:5000/api", headers: { Authorization: `Bearer ${token}` } });
@@ -23,8 +21,6 @@ const Payments = () => {
       const api = await getApi();
       const tRes = await api.get("/tenants");
       const pRes = await api.get("/payments");
-
-      // Payments UI should only list active tenants vertically
       const tenantsData = tRes.data?.data ?? tRes.data ?? [];
       const activeTenants = tenantsData.filter((t) => t.isActive !== false);
 
@@ -57,7 +53,7 @@ const Payments = () => {
     });
     return map;
   }, [payments]);
-  const [confirming, setConfirming] = useState(null); // { tenantId, monthKey, currentPaid }
+  const [confirming, setConfirming] = useState(null); 
 
   const toggleCell = async (tenantId, monthKey, newPaid) => {
     try {
@@ -115,7 +111,7 @@ const Payments = () => {
               <tr>
                   <th style={{ position: "sticky", left: 0, top: 0, zIndex: 3, background: "var(--card)", padding: 12, textAlign: 'left' }}>Active Tenant</th>
                 {monthKeys.map((mk, i) => (
-                  <th key={mk} style={{ position: "sticky", top: 0, background: "var(--header-bg)", color: "var(--on-primary)", padding: 12, minWidth: 100 }}>
+                  <th key={mk} style={{ position: "sticky", top: 0, background: "var(--header-bg)", color: "var(--table-head-text)", padding: 12, minWidth: 100 }}>
                     <div style={{ textAlign: "center" }}>{months[i]}<div style={{ fontSize: 12 }}>{year}</div></div>
                   </th>
                 ))}
@@ -136,7 +132,6 @@ const Payments = () => {
                     const isConfirming = confirming && confirming.tenantId === t._id && confirming.monthKey === mk;
                     const bg = paid ? "var(--paid-bg)" : "var(--unpaid-bg)";
 
-                    // compute tenant move-in month key (YYYY-MM)
                     const moveInKey = t.moveInDate ? `${new Date(t.moveInDate).getFullYear()}-${String(new Date(t.moveInDate).getMonth()+1).padStart(2,'0')}` : null;
                     const beforeMoveIn = moveInKey ? mk < moveInKey : false;
 

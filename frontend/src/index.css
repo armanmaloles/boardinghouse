@@ -12,6 +12,7 @@
 	--paid-bg: #d1fae5;
 	--unpaid-bg: #f3f4f6;
 	--on-primary: #ffffff;
+	--table-head-text: #ffffff;
 }
 
 body {
@@ -35,6 +36,7 @@ body {
 	--paid-bg: #052e1f;
 	--unpaid-bg: #0b1220;
 	--on-primary: #0b1220;
+	--table-head-text: #ffffff;
 }
 
 body, .dh-root {
@@ -45,12 +47,10 @@ body, .dh-root {
 	color: var(--text);
 }
 
-/* ensure form controls use theme text color (works in both light and dark) */
 input, select, textarea, button {
     color: var(--text);
 }
 
-/* placeholder should be muted but visible in dark mode */
 input::placeholder, textarea::placeholder {
     color: var(--muted);
     opacity: 1;

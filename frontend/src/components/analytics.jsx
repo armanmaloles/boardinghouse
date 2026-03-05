@@ -23,7 +23,6 @@ const Analytics = () => {
       const tRes = await api.get('/tenants');
       const pRes = await api.get('/payments');
       const tenantsData = tRes.data?.data ?? tRes.data ?? [];
-      // analytics should consider all tenants (including moved out) and rely on moveInDate/lastPaidMonth
       setTenants(tenantsData);
       setPayments(pRes.data?.data ?? pRes.data ?? []);
     } catch (err) {
@@ -44,7 +43,6 @@ const Analytics = () => {
   const [year, setYear] = useState(currentYear);
   const monthKeys = Array.from({ length: 12 }, (_, i) => `${year}-${String(i+1).padStart(2,'0')}`);
 
-  // map payments by tenant_month
   const paymentMap = useMemo(() => {
     const map = {};
     payments.forEach(p => {
@@ -54,14 +52,12 @@ const Analytics = () => {
     return map;
   }, [payments]);
 
-  // totals per month: total tenants, paid count, unpaid count and monetary totals
   const totals = useMemo(() => {
     const monthTotals = monthKeys.map(() => ({ total: 0, paid: 0, unpaid: 0, totalAmount: 0, paidAmount: 0, unpaidAmount: 0, paidNames: [], unpaidNames: [] }));
     tenants.forEach(t => {
       const rent = Number(t.monthlyRent) || 0;
       const moveInKey = t.moveInDate ? `${new Date(t.moveInDate).getFullYear()}-${String(new Date(t.moveInDate).getMonth()+1).padStart(2,'0')}` : null;
 
-      // determine last active month for this tenant
       let lastActiveKey = null;
       if (t.lastPaidMonth) {
         lastActiveKey = t.lastPaidMonth;
@@ -69,16 +65,13 @@ const Analytics = () => {
         const d = new Date(t.moveOutDate);
         lastActiveKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
       } else if (t.status === 'Moved Out') {
-        // fallback: assume last active was previous month
         const d = new Date(); d.setMonth(d.getMonth() - 1);
         lastActiveKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
       } else {
-        // currently active: include up to current month
         lastActiveKey = monthKeys[monthKeys.length - 1];
       }
 
       monthKeys.forEach((mk, idx) => {
-        // skip months before move-in or after last active month
         if (moveInKey && mk < moveInKey) return;
         if (lastActiveKey && mk > lastActiveKey) return;
 
@@ -142,29 +135,34 @@ const Analytics = () => {
           <table style={{ borderCollapse: 'collapse', minWidth: 720, width: '100%' }}>
             <thead>
               <tr>
-                <th style={{ position: 'sticky', left: 0, top: 0, zIndex: 3, background: 'var(--card)', padding: 12, textAlign: 'left' }}>Month</th>
-                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Total Tenant</th>
-                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Paid</th>
-                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Unpaid</th>
-                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Total Rent</th>
-                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Paid Amt</th>
-                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Unpaid Amt</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--card)', color: 'var(--text)', padding: 12, borderBottom: '1px solid var(--border)' }}>Month</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--card)', color: 'var(--text)', padding: 12, borderBottom: '1px solid var(--border)' }}>Total Tenant</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--card)', color: 'var(--text)', padding: 12, borderBottom: '1px solid var(--border)' }}>Paid</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--card)', color: 'var(--text)', padding: 12, borderBottom: '1px solid var(--border)' }}>Unpaid</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--card)', color: 'var(--text)', padding: 12, borderBottom: '1px solid var(--border)' }}>Total Rent</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--card)', color: 'var(--text)', padding: 12, borderBottom: '1px solid var(--border)' }}>Paid Amt</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--card)', color: 'var(--text)', padding: 12, borderBottom: '1px solid var(--border)' }}>Unpaid Amt</th>
               </tr>
             </thead>
             <tbody>
               {totals.monthTotals.map((m, i) => (
                 <React.Fragment key={i}>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: 12 }}>{months[i]} <div style={{ fontSize: 12, color: 'var(--muted)' }}>{year}</div></td>
+                  <tr style={{ borderTop: '1px solid var(--border)' }}>
+                    <td style={{ padding: 12 }}>
+                      {months[i]}
+                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>{year}</div>
+                    </td>
                     <td style={{ padding: 12, textAlign: 'center' }}>{m.total}</td>
                     <td style={{ padding: 12, textAlign: 'center', color: 'var(--success)', fontWeight: 700 }}>{m.paid}</td>
                     <td style={{ padding: 12, textAlign: 'center', color: 'var(--danger)', fontWeight: 700 }}>{m.unpaid}</td>
                     <td style={{ padding: 12, textAlign: 'center' }}>₱{m.totalAmount.toLocaleString()}</td>
                     <td style={{ padding: 12, textAlign: 'center', color: 'var(--success)', fontWeight: 700 }}>₱{m.paidAmount.toLocaleString()}</td>
                     <td style={{ padding: 12, textAlign: 'center', color: 'var(--danger)', fontWeight: 700 }}>₱{m.unpaidAmount.toLocaleString()}</td>
+                    <td colSpan={7}></td>
                   </tr>
+
                   <tr style={{ background: 'var(--unpaid-bg)' }}>
-                    <td colSpan={7} style={{ padding: 8, fontSize: 13, color: 'var(--muted)' }}>
+                    <td colSpan={10} style={{ padding: 8, fontSize: 13, color: 'var(--muted)' }}>
                       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                         <div><strong>Paid:</strong> {m.paidNames && m.paidNames.length ? m.paidNames.join(', ') : '—'}</div>
                         <div><strong>Unpaid:</strong> {m.unpaidNames && m.unpaidNames.length ? m.unpaidNames.join(', ') : '—'}</div>
