@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import Tenants from "../components/tenants";
 import { useNavigate } from "react-router";
 import { UserButton, useAuth } from "@clerk/clerk-react";
 import Payments from "../components/payments";
 import Analytics from "../components/analytics";
 import "./dashboard.css";
+import ThemeContext from "../theme";
 
 const Dashboard = () => {
   const { isSignedIn } = useAuth();
@@ -53,8 +54,11 @@ const Dashboard = () => {
       </div>
 
       {/* RIGHT SIDE */}
-      <div className="dh-user" aria-label="user-menu">
-        <UserButton />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <ThemeToggle />
+        <div className="dh-user" aria-label="user-menu">
+          <UserButton />
+        </div>
       </div>
     </div>
 
@@ -68,19 +72,33 @@ const Dashboard = () => {
 const styles = {
   btn: {
     padding: "8px 12px",
-    border: "1px solid #e5e7eb",
+    border: "1px solid var(--border)",
     borderRadius: 8,
-    background: "#fff",
+    background: "var(--card)",
     cursor: "pointer",
   },
   activeBtn: {
     padding: "8px 12px",
-    border: "1px solid #2563eb",
+    border: "1px solid var(--primary)",
     borderRadius: 8,
-    background: "#2563eb",
-    color: "#fff",
+    background: "var(--primary)",
+    color: "var(--on-primary)",
     cursor: "pointer",
   },
+};
+
+const ThemeToggle = () => {
+  const { theme, toggleTheme } = useContext(ThemeContext);
+  return (
+    <button
+      onClick={toggleTheme}
+      aria-label="Toggle theme"
+      title={theme === "dark" ? "Switch to light" : "Switch to dark"}
+      style={{ padding: 8, borderRadius: 8, border: "1px solid #e5e7eb", background: "#fff", cursor: "pointer" }}
+    >
+      {theme === "dark" ? "🌞" : "🌙"}
+    </button>
+  );
 };
 
 export default Dashboard;

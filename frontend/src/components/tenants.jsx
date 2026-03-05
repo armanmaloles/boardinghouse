@@ -5,11 +5,11 @@ import { useAuth } from "@clerk/clerk-react";
 
 const Tenants = () => {
   const { getToken } = useAuth();
-
   const [tenants, setTenants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [deleteCandidate, setDeleteCandidate] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -167,16 +167,19 @@ const Tenants = () => {
     }
   };
 
-  const handleDelete = async (tenantId) => {
-    const ok = window.confirm("Are you sure you want to delete this tenant?");
-    if (!ok) return;
+  const handleDelete = (tenant) => {
+    setDeleteCandidate(tenant);
+  };
 
+  const confirmDelete = async () => {
+    if (!deleteCandidate) return;
     try {
       setSubmitting(true);
       const api = await getApi();
-      await api.delete(`/tenants/${tenantId}`);
+      await api.delete(`/tenants/${deleteCandidate._id}`);
 
       toast.success("Tenant deleted");
+      setDeleteCandidate(null);
       await fetchTenants();
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to delete tenant");
@@ -195,15 +198,18 @@ const Tenants = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  if (loading) return <div style={styles.center}>Loading tenants...</div>;
+  if (loading) return <div style={{ textAlign: "center", padding: 50 }}>Loading tenants...</div>;
 
-  if (error) return <div style={styles.error}>{error}</div>;
+  if (error) return <div style={{ color: "red", textAlign: "center", padding: 50 }}>{error}</div>;
 
   return (
-    <div style={styles.container}>
-      <div style={styles.headerTop}>
-        <h2 style={styles.title}>Tenant List</h2>
-        <button style={styles.addBtn} onClick={() => setShowModal(true)}>
+    <div style={{ padding: "12px 5px", background: "var(--surface)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
+        <h2 style={{ margin: 0 }}>Tenant List</h2>
+        <button
+          style={{ background: "var(--primary)", color: "var(--on-primary)", border: "none", padding: "6px 10px" }}
+          onClick={() => setShowModal(true)}
+        >
           + Add Tenant
         </button>
       </div>
@@ -213,7 +219,8 @@ const Tenants = () => {
       ) : (
         <div
           style={{
-            ...styles.grid,
+            display: "grid",
+            gap: 12,
             gridTemplateColumns:
               width < 480
                 ? "1fr"
@@ -223,24 +230,37 @@ const Tenants = () => {
           }}
         >
           {tenants.map((tenant) => (
-            <div key={tenant._id} style={styles.card}>
-              <div style={styles.cardHeader}>
-                <h3 style={styles.name}>{tenant.fullName}</h3>
+            <div key={tenant._id} style={{ background: "var(--card)", padding: 12, borderRadius: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <h3 style={{ margin: 0 }}>{tenant.fullName}</h3>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span
                     style={{
-                      ...styles.status,
+                      padding: "3px 8px",
+                      borderRadius: 16,
+                      color: "#fff",
+                      fontSize: 11,
                       backgroundColor: getStatusColor(tenant.status),
                     }}
                   >
                     {tenant.status}
                   </span>
-                  <div style={styles.actions}>
+                  <div style={{ display: "flex", gap: 6, marginTop: 0 }}>
                     <button
                       onClick={() => handleEdit(tenant)}
                       aria-label="Edit tenant"
                       title="Edit"
-                      style={styles.iconBtn}
+                      style={{
+                        width: 30,
+                        height: 30,
+                        display: "inline-grid",
+                        placeItems: "center",
+                        borderRadius: 6,
+                        background: "var(--unpaid-bg)",
+                        border: "none",
+                        cursor: "pointer",
+                        padding: 4,
+                      }}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -248,7 +268,7 @@ const Tenants = () => {
                         height="14"
                         viewBox="0 0 24 24"
                         fill="none"
-                        stroke="#111827"
+                        style={{ stroke: 'var(--text)' }}
                         strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -258,10 +278,20 @@ const Tenants = () => {
                       </svg>
                     </button>
                     <button
-                      onClick={() => handleDelete(tenant._id)}
+                      onClick={() => handleDelete(tenant)}
                       aria-label="Delete tenant"
                       title="Delete"
-                      style={styles.iconBtnDanger}
+                      style={{
+                        width: 30,
+                        height: 30,
+                        display: "inline-grid",
+                        placeItems: "center",
+                        borderRadius: 6,
+                        background: "var(--danger)",
+                        border: "none",
+                        cursor: "pointer",
+                        padding: 4,
+                      }}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -284,26 +314,26 @@ const Tenants = () => {
                 </div>
               </div>
 
-              <div style={styles.info}>
-                <p style={styles.infoRow}>
+              <div style={{ marginTop: 8 }}>
+                <p style={{ margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
                   <strong>Room:</strong>{" "}
-                  <span style={styles.infoVal}>{tenant.roomNumber}</span>
+                  <span style={{ color: "var(--text)", fontWeight: 500 }}>{tenant.roomNumber}</span>
                 </p>
-                <p style={styles.infoRow}>
+                <p style={{ margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
                   <strong>Contact:</strong>{" "}
-                  <span style={styles.infoVal}>{tenant.contactNumber}</span>
+                  <span style={{ color: "var(--text)", fontWeight: 500 }}>{tenant.contactNumber}</span>
                 </p>
-                <p style={styles.infoRow}>
+                <p style={{ margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
                   <strong>Email:</strong>{" "}
-                  <span style={styles.infoVal}>{tenant.email || "N/A"}</span>
+                  <span style={{ color: "var(--text)", fontWeight: 500 }}>{tenant.email || "N/A"}</span>
                 </p>
-                <p style={styles.infoRow}>
+                <p style={{ margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
                   <strong>Rent:</strong>{" "}
-                  <span style={styles.infoVal}>₱{tenant.monthlyRent}</span>
+                  <span style={{ color: "var(--text)", fontWeight: 500 }}>₱{tenant.monthlyRent}</span>
                 </p>
-                <p style={styles.infoRow}>
+                <p style={{ margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
                   <strong>Move In:</strong>{" "}
-                  <span style={styles.infoVal}>
+                  <span style={{ color: "var(--text)", fontWeight: 500 }}>
                     {new Date(tenant.moveInDate).toLocaleDateString()}
                   </span>
                 </p>
@@ -314,11 +344,15 @@ const Tenants = () => {
       )}
 
       {showModal && (
-        <div style={styles.modalOverlay}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.3)", display: "grid", placeItems: "center" }}>
           <div
             style={{
-              ...styles.modalCard,
-              padding: width < 480 ? 12 : styles.modalCard.padding,
+              background: "var(--card)",
+              padding: width < 480 ? 12 : 20,
+              borderRadius: 12,
+              width: "90%",
+              maxWidth: 520,
+              boxShadow: "0 8px 24px rgba(16,24,40,0.1)",
             }}
           >
             <h3>{editMode ? "Edit Tenant" : "Add Tenant"}</h3>
@@ -329,27 +363,25 @@ const Tenants = () => {
                   <div
                     key={field}
                     style={{
-                      ...styles.formRow,
-                      flexDirection:
-                        width < 480
-                          ? "column"
-                          : styles.formRow.display === "flex"
-                            ? "row"
-                            : styles.formRow.flexDirection,
-                      alignItems:
-                        width < 480 ? "stretch" : styles.formRow.alignItems,
+                      display: "flex",
+                      gap: 12,
+                      marginBottom: 10,
+                      flexDirection: width < 480 ? "column" : "row",
+                      alignItems: width < 480 ? "stretch" : "center",
                     }}
                   >
                     <label
                       style={{
-                        ...styles.label,
-                        width: width < 480 ? "100%" : styles.label.width,
+                        width: width < 480 ? "100%" : 120,
+                        color: "var(--text)",
+                        fontSize: 14,
+                        fontWeight: 600,
                       }}
                     >
                       {formatLabel(field)}
                     </label>
                     <input
-                      style={{ ...styles.input, marginBottom: 0 }}
+                      style={{ flex: 1, padding: 8, marginBottom: 0, borderRadius: 6, border: "1px solid var(--border)", background: "var(--card)" }}
                       value={newTenant[field]}
                       onChange={(e) =>
                         setNewTenant({
@@ -363,127 +395,31 @@ const Tenants = () => {
                 ),
               )}
 
-              <div
-                style={{
-                  ...styles.formRow,
-                  flexDirection:
-                    width < 480
-                      ? "column"
-                      : styles.formRow.display === "flex"
-                        ? "row"
-                        : styles.formRow.flexDirection,
-                  alignItems:
-                    width < 480 ? "stretch" : styles.formRow.alignItems,
-                }}
-              >
-                <label
-                  style={{
-                    ...styles.label,
-                    width: width < 480 ? "100%" : styles.label.width,
-                  }}
-                >
-                  Monthly Rent
-                </label>
-                <input
-                  type="number"
-                  style={{ ...styles.input, marginBottom: 0 }}
-                  value={newTenant.monthlyRent}
-                  onChange={(e) =>
-                    setNewTenant({
-                      ...newTenant,
-                      monthlyRent: e.target.value,
-                    })
-                  }
-                  required
-                  disabled={editMode || lockedMovedOut}
-                />
+              <div style={{ display: "flex", gap: 12, marginBottom: 10, flexDirection: width < 480 ? "column" : "row", alignItems: width < 480 ? "stretch" : "center" }}>
+                <label style={{ width: width < 480 ? "100%" : 120, color: "var(--text)", fontSize: 14, fontWeight: 600 }}>Monthly Rent</label>
+                <input type="number" style={{ flex: 1, padding: 8, marginBottom: 0, borderRadius: 6, border: "1px solid var(--border)", background: "var(--card)" }} value={newTenant.monthlyRent} onChange={(e) => setNewTenant({ ...newTenant, monthlyRent: e.target.value })} required disabled={editMode || lockedMovedOut} />
               </div>
               {!editMode && (
-                <div
-                  style={{
-                    fontSize: 13,
-                    color: "#b91c1c",
-                    marginTop: 6,
-                    marginLeft: width < 480 ? 0 : styles.label.width,
-                  }}
-                >
+                <div style={{ fontSize: 13, color: "#b91c1c", marginTop: 6, marginLeft: width < 480 ? 0 : 120 }}>
                   Note: Monthly Rent cannot be changed after the tenant is
                   added.
                 </div>
               )}
 
-              <div
-                style={{
-                  ...styles.formRow,
-                  flexDirection:
-                    width < 480
-                      ? "column"
-                      : styles.formRow.display === "flex"
-                        ? "row"
-                        : styles.formRow.flexDirection,
-                  alignItems:
-                    width < 480 ? "stretch" : styles.formRow.alignItems,
-                }}
-              >
-                <label
-                  style={{
-                    ...styles.label,
-                    width: width < 480 ? "100%" : styles.label.width,
-                  }}
-                >
-                  Move In
-                </label>
-                <input
-                  type="date"
-                  style={{ ...styles.input, marginBottom: 0 }}
-                  value={newTenant.moveInDate}
-                  onChange={(e) =>
-                    setNewTenant({
-                      ...newTenant,
-                      moveInDate: e.target.value,
-                    })
-                  }
-                  required
-                  disabled={editMode || lockedMovedOut}
-                />
+              <div style={{ display: "flex", gap: 12, marginBottom: 10, flexDirection: width < 480 ? "column" : "row", alignItems: width < 480 ? "stretch" : "center" }}>
+                <label style={{ width: width < 480 ? "100%" : 120, color: "var(--text)", fontSize: 14, fontWeight: 600 }}>Move In</label>
+                <input type="date" style={{ flex: 1, padding: 8, marginBottom: 0, borderRadius: 6, border: "1px solid var(--border)", background: "var(--card)" }} value={newTenant.moveInDate} onChange={(e) => setNewTenant({ ...newTenant, moveInDate: e.target.value })} required disabled={editMode || lockedMovedOut} />
               </div>
               {!editMode && (
-                <div
-                  style={{
-                    fontSize: 13,
-                    color: "#b91c1c",
-                    marginTop: 6,
-                    marginLeft: width < 480 ? 0 : styles.label.width,
-                  }}
-                >
+                <div style={{ fontSize: 13, color: "#b91c1c", marginTop: 6, marginLeft: width < 480 ? 0 : 120 }}>
                   Note: Move In date cannot be changed after the tenant is
                   added.
                 </div>
               )}
 
-              <div
-                style={{
-                  ...styles.formRow,
-                  flexDirection:
-                    width < 480
-                      ? "column"
-                      : styles.formRow.display === "flex"
-                        ? "row"
-                        : styles.formRow.flexDirection,
-                  alignItems:
-                    width < 480 ? "stretch" : styles.formRow.alignItems,
-                }}
-              >
-                <label
-                  style={{
-                    ...styles.label,
-                    width: width < 480 ? "100%" : styles.label.width,
-                  }}
-                >
-                  Status
-                </label>
-                <select
-                  style={{ ...styles.input, marginBottom: 0 }}
+              <div style={{ display: "flex", gap: 12, marginBottom: 10, flexDirection: width < 480 ? "column" : "row", alignItems: width < 480 ? "stretch" : "center" }}>
+                <label style={{ width: width < 480 ? "100%" : 120, color: "var(--text)", fontSize: 14, fontWeight: 600 }}>Status</label>
+                <select style={{ flex: 1, padding: 8, marginBottom: 0, borderRadius: 6, border: "1px solid var(--border)", background: "var(--card)" }}
                   value={newTenant.status}
                   onChange={(e) => {
                     const val = e.target.value;
@@ -505,34 +441,34 @@ const Tenants = () => {
               </div>
 
               {movedOutWarning && (
-                <div style={{ color: "#b91c1c", marginTop: 6, fontSize: 13 }}>
+                <div style={{ color: "var(--danger)", marginTop: 6, fontSize: 13 }}>
                   Warning: marking a tenant as "Moved Out" is permanent — they
                   cannot be changed back to "Active" or "Pending".
                 </div>
               )}
 
               {pendingWarning && (
-                <div style={{ color: "#b91c1c", marginTop: 6, fontSize: 13 }}>
+                <div style={{ color: "var(--danger)", marginTop: 6, fontSize: 13 }}>
                   Warning: changing status from "Active" to "Pending" is permanent — once you update, it cannot be changed back to "Active".
                 </div>
               )}
 
-              <div
-                style={{
-                  marginTop: 10,
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: 10, // optional spacing between buttons
-                }}
-              >
-                <button type="submit" style={styles.btnPrimary}>
+                <div style={{ marginTop: 10, display: "flex", justifyContent: "flex-end", gap: 10 }}>
+                <button type="submit" style={{ background: "var(--primary)", color: "var(--on-primary)", border: "none", padding: 8, marginRight: 8 }}>
                   {editMode ? "Update" : "Add"}
                 </button>
 
                 <button
                   type="button"
-                  style={styles.btnSecondary}
                   onClick={closeModal}
+                  style={{
+                    padding: 8,
+                    background: "transparent",
+                    border: "1px solid var(--border)",
+                    color: "var(--text)",
+                    borderRadius: 6,
+                    cursor: "pointer",
+                  }}
                 >
                   Cancel
                 </button>
@@ -541,14 +477,52 @@ const Tenants = () => {
           </div>
         </div>
       )}
+
+      {deleteCandidate && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.3)", display: "grid", placeItems: "center" }}>
+          <div style={{ background: "var(--card)", padding: 20, borderRadius: 12, width: "90%", maxWidth: 520, boxShadow: "0 8px 24px rgba(16,24,40,0.1)" }}>
+            <h3>Confirm Delete</h3>
+            <p style={{ marginTop: 8 }}>
+              Deleting tenant "{deleteCandidate.fullName}" will permanently remove their tenant record. This action cannot be undone. Are you sure you want to continue?
+            </p>
+
+            <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end", gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => setDeleteCandidate(null)}
+                disabled={submitting}
+                style={{
+                  padding: 8,
+                  background: "transparent",
+                  border: "1px solid var(--border)",
+                  color: "var(--text)",
+                  borderRadius: 6,
+                  cursor: "pointer",
+                }}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={confirmDelete}
+                style={{ background: "var(--danger)", color: "#fff", border: "none", padding: 8 }}
+                disabled={submitting}
+              >
+                {submitting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
 const getStatusColor = (status) => {
-  if (status === "Active") return "#22c55e";
-  if (status === "Moved Out") return "#ef4444";
-  return "#f59e0b";
+  if (status === "Active") return "var(--success)";
+  if (status === "Moved Out") return "var(--danger)";
+  return "var(--muted)";
 };
 
 const formatLabel = (field) => {
@@ -558,109 +532,6 @@ const formatLabel = (field) => {
     .replace(/Full Name/, "Full Name");
 };
 
-const styles = {
-  container: { padding: "12px 5px", background: "#f4f6f9" },
-  headerTop: {
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: 20,
-  },
-  title: { margin: 0 },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-    gap: 12,
-  },
-  card: {
-    background: "#fff",
-    padding: 12,
-    borderRadius: 10,
-  },
-  cardHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  status: {
-    padding: "3px 8px",
-    borderRadius: 16,
-    color: "#fff",
-    fontSize: 11,
-  },
-  actions: { display: "flex", gap: 6, marginTop: 0 },
-  iconBtn: {
-    width: 30,
-    height: 30,
-    display: "inline-grid",
-    placeItems: "center",
-    borderRadius: 6,
-    background: "#f3f4f6",
-    border: "none",
-    cursor: "pointer",
-    padding: 4,
-  },
-  iconBtnDanger: {
-    width: 30,
-    height: 30,
-    display: "inline-grid",
-    placeItems: "center",
-    borderRadius: 6,
-    background: "#ef4444",
-    border: "none",
-    cursor: "pointer",
-    padding: 4,
-  },
-  info: { marginTop: 8 },
-  infoRow: {
-    margin: "6px 0",
-    fontSize: 13,
-    display: "flex",
-    gap: 8,
-    alignItems: "center",
-  },
-  infoVal: { color: "#111827", fontWeight: 500 },
-  addBtn: {
-    background: "#2563eb",
-    color: "#fff",
-    border: "none",
-    padding: "6px 10px",
-  },
-  modalOverlay: {
-    position: "fixed",
-    inset: 0,
-    background: "rgba(0,0,0,0.3)",
-    display: "grid",
-    placeItems: "center",
-  },
-  modalCard: {
-    background: "#fff",
-    padding: 20,
-    borderRadius: 12,
-    width: "90%",
-    maxWidth: 520,
-    boxShadow: "0 8px 24px rgba(16,24,40,0.1)",
-  },
-  formRow: { display: "flex", alignItems: "center", gap: 12, marginBottom: 10 },
-  label: { width: 120, color: "#111827", fontSize: 14, fontWeight: 600 },
-  input: {
-    flex: 1,
-    padding: 8,
-    marginBottom: 8,
-    borderRadius: 6,
-    border: "1px solid #e5e7eb",
-  },
-  btnPrimary: {
-    background: "#2563eb",
-    color: "#fff",
-    border: "none",
-    padding: 8,
-    marginRight: 8,
-  },
-  btnSecondary: {
-    padding: 8,
-  },
-  center: { textAlign: "center", padding: 50 },
-  error: { color: "red", textAlign: "center", padding: 50 },
-};
+  
 
 export default Tenants;

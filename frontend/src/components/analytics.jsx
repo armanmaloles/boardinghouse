@@ -117,7 +117,7 @@ const Analytics = () => {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <button
           onClick={() => setYear((y) => y - 1)}
-          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid #e5e7eb', background: '#fff', cursor: 'pointer' }}
+          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--card)', cursor: 'pointer' }}
         >
           ‹
         </button>
@@ -125,46 +125,46 @@ const Analytics = () => {
         <button
           onClick={() => setYear((y) => y + 1)}
           disabled={year >= currentYear}
-          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid #e5e7eb', background: year >= currentYear ? '#f3f4f6' : '#fff', cursor: year >= currentYear ? 'not-allowed' : 'pointer' }}
+          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: year >= currentYear ? 'var(--unpaid-bg)' : 'var(--card)', cursor: year >= currentYear ? 'not-allowed' : 'pointer' }}
         >
           ›
         </button>
         <button
           onClick={() => setYear(currentYear)}
-          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid #e5e7eb', background: '#fff', cursor: 'pointer' }}
+          style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--card)', cursor: 'pointer' }}
         >
           Today
         </button>
       </div>
 
       {!isMobile ? (
-        <div style={{ overflow: 'auto', border: '1px solid #e5e7eb', borderRadius: 8 }}>
+        <div style={{ overflow: 'auto', border: '1px solid var(--border)', borderRadius: 8 }}>
           <table style={{ borderCollapse: 'collapse', minWidth: 720, width: '100%' }}>
             <thead>
               <tr>
-                <th style={{ position: 'sticky', left: 0, top: 0, zIndex: 3, background: '#fff', padding: 12, textAlign: 'left' }}>Month</th>
-                <th style={{ position: 'sticky', top: 0, background: '#111827', color: '#fff', padding: 12 }}>Total Tenant</th>
-                <th style={{ position: 'sticky', top: 0, background: '#111827', color: '#fff', padding: 12 }}>Paid</th>
-                <th style={{ position: 'sticky', top: 0, background: '#111827', color: '#fff', padding: 12 }}>Unpaid</th>
-                <th style={{ position: 'sticky', top: 0, background: '#111827', color: '#fff', padding: 12 }}>Total Rent</th>
-                <th style={{ position: 'sticky', top: 0, background: '#111827', color: '#fff', padding: 12 }}>Paid Amt</th>
-                <th style={{ position: 'sticky', top: 0, background: '#111827', color: '#fff', padding: 12 }}>Unpaid Amt</th>
+                <th style={{ position: 'sticky', left: 0, top: 0, zIndex: 3, background: 'var(--card)', padding: 12, textAlign: 'left' }}>Month</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Total Tenant</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Paid</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Unpaid</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Total Rent</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Paid Amt</th>
+                <th style={{ position: 'sticky', top: 0, background: 'var(--header-bg)', color: 'var(--on-primary)', padding: 12 }}>Unpaid Amt</th>
               </tr>
             </thead>
             <tbody>
               {totals.monthTotals.map((m, i) => (
                 <React.Fragment key={i}>
-                  <tr style={{ borderBottom: '1px solid #e5e7eb' }}>
-                    <td style={{ padding: 12 }}>{months[i]} <div style={{ fontSize: 12, color: '#6b7280' }}>{year}</div></td>
+                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                    <td style={{ padding: 12 }}>{months[i]} <div style={{ fontSize: 12, color: 'var(--muted)' }}>{year}</div></td>
                     <td style={{ padding: 12, textAlign: 'center' }}>{m.total}</td>
-                    <td style={{ padding: 12, textAlign: 'center', color: '#065f46', fontWeight: 700 }}>{m.paid}</td>
-                    <td style={{ padding: 12, textAlign: 'center', color: '#b91c1c', fontWeight: 700 }}>{m.unpaid}</td>
+                    <td style={{ padding: 12, textAlign: 'center', color: 'var(--success)', fontWeight: 700 }}>{m.paid}</td>
+                    <td style={{ padding: 12, textAlign: 'center', color: 'var(--danger)', fontWeight: 700 }}>{m.unpaid}</td>
                     <td style={{ padding: 12, textAlign: 'center' }}>₱{m.totalAmount.toLocaleString()}</td>
-                    <td style={{ padding: 12, textAlign: 'center', color: '#065f46', fontWeight: 700 }}>₱{m.paidAmount.toLocaleString()}</td>
-                    <td style={{ padding: 12, textAlign: 'center', color: '#b91c1c', fontWeight: 700 }}>₱{m.unpaidAmount.toLocaleString()}</td>
+                    <td style={{ padding: 12, textAlign: 'center', color: 'var(--success)', fontWeight: 700 }}>₱{m.paidAmount.toLocaleString()}</td>
+                    <td style={{ padding: 12, textAlign: 'center', color: 'var(--danger)', fontWeight: 700 }}>₱{m.unpaidAmount.toLocaleString()}</td>
                   </tr>
-                  <tr style={{ background: '#fafafa' }}>
-                    <td colSpan={7} style={{ padding: 8, fontSize: 13, color: '#374151' }}>
+                  <tr style={{ background: 'var(--unpaid-bg)' }}>
+                    <td colSpan={7} style={{ padding: 8, fontSize: 13, color: 'var(--muted)' }}>
                       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                         <div><strong>Paid:</strong> {m.paidNames && m.paidNames.length ? m.paidNames.join(', ') : '—'}</div>
                         <div><strong>Unpaid:</strong> {m.unpaidNames && m.unpaidNames.length ? m.unpaidNames.join(', ') : '—'}</div>
@@ -178,11 +178,11 @@ const Analytics = () => {
               <tr>
                 <td style={{ padding: 12, fontWeight: 700 }}>Total</td>
                 <td style={{ padding: 12, textAlign: 'center', fontWeight: 700 }}>{totals.overall.total}</td>
-                <td style={{ padding: 12, textAlign: 'center', color: '#065f46', fontWeight: 800 }}>{totals.overall.paid}</td>
-                <td style={{ padding: 12, textAlign: 'center', color: '#b91c1c', fontWeight: 800 }}>{totals.overall.unpaid}</td>
+                <td style={{ padding: 12, textAlign: 'center', color: 'var(--success)', fontWeight: 800 }}>{totals.overall.paid}</td>
+                <td style={{ padding: 12, textAlign: 'center', color: 'var(--danger)', fontWeight: 800 }}>{totals.overall.unpaid}</td>
                 <td style={{ padding: 12, textAlign: 'center', fontWeight: 800 }}>₱{totals.overall.totalAmount.toLocaleString()}</td>
-                <td style={{ padding: 12, textAlign: 'center', color: '#065f46', fontWeight: 800 }}>₱{totals.overall.paidAmount.toLocaleString()}</td>
-                <td style={{ padding: 12, textAlign: 'center', color: '#b91c1c', fontWeight: 800 }}>₱{totals.overall.unpaidAmount.toLocaleString()}</td>
+                <td style={{ padding: 12, textAlign: 'center', color: 'var(--success)', fontWeight: 800 }}>₱{totals.overall.paidAmount.toLocaleString()}</td>
+                <td style={{ padding: 12, textAlign: 'center', color: 'var(--danger)', fontWeight: 800 }}>₱{totals.overall.unpaidAmount.toLocaleString()}</td>
               </tr>
             </tfoot>
           </table>
@@ -190,44 +190,44 @@ const Analytics = () => {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {totals.monthTotals.map((m, i) => (
-            <div key={i} style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 10, background: '#fff' }}>
+            <div key={i} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 10, background: 'var(--card)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                 <div style={{ fontWeight: 700 }}>{months[i]} {year}</div>
-                <div style={{ color: '#6b7280' }}>Total: {m.total}</div>
+                <div style={{ color: 'var(--muted)' }}>Total: {m.total}</div>
               </div>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', gap: 12 }}>
-                  <div style={{ color: '#065f46', fontWeight: 700 }}>Paid: {m.paid}</div>
-                  <div style={{ color: '#b91c1c', fontWeight: 700 }}>Unpaid: {m.unpaid}</div>
+                  <div style={{ color: 'var(--success)', fontWeight: 700 }}>Paid: {m.paid}</div>
+                  <div style={{ color: 'var(--danger)', fontWeight: 700 }}>Unpaid: {m.unpaid}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 12, color: '#6b7280' }}>Total Rent</div>
+                  <div style={{ fontSize: 12, color: 'var(--muted)' }}>Total Rent</div>
                   <div style={{ fontWeight: 700 }}>₱{m.totalAmount.toLocaleString()}</div>
-                  <div style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>Paid / Unpaid</div>
-                  <div><span style={{ color: '#065f46', fontWeight: 700 }}>₱{m.paidAmount.toLocaleString()}</span> <span style={{ marginLeft: 8, color: '#b91c1c', fontWeight: 700 }}>₱{m.unpaidAmount.toLocaleString()}</span></div>
+                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>Paid / Unpaid</div>
+                  <div><span style={{ color: 'var(--success)', fontWeight: 700 }}>₱{m.paidAmount.toLocaleString()}</span> <span style={{ marginLeft: 8, color: 'var(--danger)', fontWeight: 700 }}>₱{m.unpaidAmount.toLocaleString()}</span></div>
                 </div>
               </div>
 
-              <div style={{ marginTop: 8, background: '#fafafa', padding: 8, borderRadius: 6 }}>
-                <div style={{ fontSize: 13, color: '#374151' }}><strong>Paid:</strong> {m.paidNames && m.paidNames.length ? m.paidNames.join(', ') : '—'}</div>
-                <div style={{ fontSize: 13, color: '#374151', marginTop: 6 }}><strong>Unpaid:</strong> {m.unpaidNames && m.unpaidNames.length ? m.unpaidNames.join(', ') : '—'}</div>
+              <div style={{ marginTop: 8, background: 'var(--unpaid-bg)', padding: 8, borderRadius: 6 }}>
+                <div style={{ fontSize: 13, color: 'var(--muted)' }}><strong>Paid:</strong> {m.paidNames && m.paidNames.length ? m.paidNames.join(', ') : '—'}</div>
+                <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 6 }}><strong>Unpaid:</strong> {m.unpaidNames && m.unpaidNames.length ? m.unpaidNames.join(', ') : '—'}</div>
               </div>
             </div>
           ))}
 
-          <div style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 10, background: '#fff' }}>
+          <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 10, background: 'var(--card)' }}>
             <div style={{ fontWeight: 800 }}>Overall</div>
             <div style={{ display: 'flex', gap: 12, marginTop: 6, justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <div>Total: {totals.overall.total}</div>
-                <div style={{ color: '#065f46', fontWeight: 700 }}>Paid: {totals.overall.paid}</div>
-                <div style={{ color: '#b91c1c', fontWeight: 700 }}>Unpaid: {totals.overall.unpaid}</div>
+                <div style={{ color: 'var(--success)', fontWeight: 700 }}>Paid: {totals.overall.paid}</div>
+                <div style={{ color: 'var(--danger)', fontWeight: 700 }}>Unpaid: {totals.overall.unpaid}</div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: 12, color: '#6b7280' }}>Total Rent</div>
+                <div style={{ fontSize: 12, color: 'var(--muted)' }}>Total Rent</div>
                 <div style={{ fontWeight: 800 }}>₱{totals.overall.totalAmount.toLocaleString()}</div>
-                <div style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>Paid / Unpaid</div>
-                <div><span style={{ color: '#065f46', fontWeight: 800 }}>₱{totals.overall.paidAmount.toLocaleString()}</span> <span style={{ marginLeft: 8, color: '#b91c1c', fontWeight: 800 }}>₱{totals.overall.unpaidAmount.toLocaleString()}</span></div>
+                <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>Paid / Unpaid</div>
+                <div><span style={{ color: 'var(--success)', fontWeight: 800 }}>₱{totals.overall.paidAmount.toLocaleString()}</span> <span style={{ marginLeft: 8, color: 'var(--danger)', fontWeight: 800 }}>₱{totals.overall.unpaidAmount.toLocaleString()}</span></div>
               </div>
             </div>
           </div>

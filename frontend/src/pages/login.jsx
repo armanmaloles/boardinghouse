@@ -46,8 +46,7 @@ function Login() {
         <div className="hero-content">
           <h1>Manage Your Boarding House Easily</h1>
           <p>
-            Track tenants, generate monthly bills, monitor payments,
-            and manage rooms — all in one system.
+            Track tenants, generate monthly bills, and monitor payments — all in one system.
           </p>
 
           <SignedOut>
