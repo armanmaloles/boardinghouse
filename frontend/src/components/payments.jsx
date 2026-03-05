@@ -12,7 +12,7 @@ const Payments = () => {
   const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
   const getApi = async () => {
     const token = await getToken();
-    return axios.create({ baseURL: "http://localhost:5000/api", headers: { Authorization: `Bearer ${token}` } });
+    return axios.create({ baseURL: import.meta.env.VITE_API_BASE || "http://localhost:5000/api", headers: { Authorization: `Bearer ${token}` } });
   };
 
   const fetchData = async () => {

@@ -35,7 +35,7 @@ const Tenants = () => {
   const getApi = async () => {
     const token = await getToken();
     return axios.create({
-      baseURL: "http://localhost:5000/api",
+      baseURL: import.meta.env.VITE_API_BASE || "http://localhost:5000/api",
       headers: {
         Authorization: `Bearer ${token}`,
       },

@@ -21,7 +21,6 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/inngest", serve({ client: inngest, functions }));
 
 connectDB().then(() => {
-  //import("./jobs/billing.cron.js");
   app.listen(PORT, () => {
     console.log("Server started on PORT:", PORT);
   });
