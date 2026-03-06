@@ -60,3 +60,10 @@ input::placeholder, textarea::placeholder {
 	background: transparent;
 	border: 1px solid rgba(255, 255, 255, 0.06);
 }
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+
+.theme-dark input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.8);
+}

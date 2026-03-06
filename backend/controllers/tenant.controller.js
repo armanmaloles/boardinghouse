@@ -4,12 +4,12 @@ import { Payment } from "../models/payment.model.js";
 
 export const createTenant = async (req, res) => {
   try {
-    const { userId } = req.auth(); 
+    const { userId } = req.auth();
 
     const tenant = await Tenant.create({
       ...req.body,
       ownerId: userId,
-      isActive: req.body.status === "Active", 
+      isActive: req.body.status === "Active",
     });
 
     return res.status(201).json({
@@ -18,20 +18,13 @@ export const createTenant = async (req, res) => {
       data: tenant,
     });
   } catch (error) {
-
     if (error.code === 11000) {
-      const field = Object.keys(error.keyPattern)[0];
-      let message = "Duplicate value already exists";
-      if (field === "email") message = "Email already exists";
-      if (field === "contactNumber") message = "Contact Number already exists";
-      return res.status(400).json({ success: false, message });
+      return res.status(400).json({ success: false, message: "Duplicate value already exists" });
     }
-
     if (error.name === "ValidationError") {
       const messages = Object.values(error.errors).map((err) => err.message);
       return res.status(400).json({ success: false, message: messages.join(", ") });
     }
-
     return res.status(500).json({ success: false, message: "Server error" });
   }
 };
@@ -133,11 +126,7 @@ export const updateTenant = async (req, res) => {
     });
   } catch (error) {
     if (error.code === 11000) {
-      const field = Object.keys(error.keyPattern)[0];
-      let message = "Duplicate value already exists";
-      if (field === "email") message = "Email already exists";
-      if (field === "contactNumber") message = "Contact Number already exists";
-      return res.status(400).json({ success: false, message });
+      return res.status(400).json({ success: false, message: "Duplicate value already exists" });
     }
     if (error.name === "ValidationError") {
       const messages = Object.values(error.errors).map((err) => err.message);

@@ -9,30 +9,7 @@ const tenantSchema = new mongoose.Schema(
       set: (v) => v.replace(/\s+/g, " ").trim(), // clean multiple spaces
     },
 
-    contactNumber: {
-      type: String,
-      required: true,
-      trim: true,
-      unique: true, // ✅ globally unique
-      set: (value) => {
-        if (!value) return value;
-        value = value.replace(/[\s-]/g, ""); // Remove spaces & dashes
-        if (value.startsWith("+63")) return "0" + value.slice(3); // +63 -> 09
-        return value;
-      },
-      match: [
-        /^09\d{9}$/,
-        "Contact number must be a valid PH mobile number (09XXXXXXXXX)",
-      ],
-    },
-
-    email: {
-      type: String,
-      required: true,
-      lowercase: true,
-      trim: true,
-      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Email must be a valid email address"],
-    },
+    
 
     roomNumber: {
       type: String,
@@ -77,8 +54,7 @@ const tenantSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-tenantSchema.index({ email: 1, ownerId: 1 }, { unique: true });
-tenantSchema.index({ contactNumber: 1, ownerId: 1 }, { unique: true });
+// removed email/contactNumber indexes — fields deleted from schema
 
 tenantSchema.pre("save", function () {
   this.isActive = this.status === "Active";

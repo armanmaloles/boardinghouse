@@ -19,8 +19,6 @@ const Tenants = () => {
 
   const [newTenant, setNewTenant] = useState({
     fullName: "",
-    contactNumber: "",
-    email: "",
     roomNumber: "",
     monthlyRent: "",
     moveInDate: "",
@@ -46,8 +44,6 @@ const Tenants = () => {
     setShowModal(false);
     setNewTenant({
       fullName: "",
-      contactNumber: "",
-      email: "",
       roomNumber: "",
       monthlyRent: "",
       moveInDate: "",
@@ -138,8 +134,6 @@ const Tenants = () => {
   const handleEdit = (tenant) => {
     setNewTenant({
       fullName: tenant.fullName || "",
-      contactNumber: tenant.contactNumber || "",
-      email: tenant.email || "",
       roomNumber: tenant.roomNumber || "",
       monthlyRent: tenant.monthlyRent || "",
       moveInDate: tenant.moveInDate ? tenant.moveInDate.split("T")[0] : "",
@@ -315,14 +309,7 @@ const Tenants = () => {
                   <strong>Room:</strong>{" "}
                   <span style={{ color: "var(--text)", fontWeight: 500 }}>{tenant.roomNumber}</span>
                 </p>
-                <p style={{ margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
-                  <strong>Contact:</strong>{" "}
-                  <span style={{ color: "var(--text)", fontWeight: 500 }}>{tenant.contactNumber}</span>
-                </p>
-                <p style={{ margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
-                  <strong>Email:</strong>{" "}
-                  <span style={{ color: "var(--text)", fontWeight: 500 }}>{tenant.email || "N/A"}</span>
-                </p>
+                
                 <p style={{ margin: "6px 0", fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}>
                   <strong>Rent:</strong>{" "}
                   <span style={{ color: "var(--text)", fontWeight: 500 }}>₱{tenant.monthlyRent}</span>
@@ -354,7 +341,7 @@ const Tenants = () => {
             <h3>{editMode ? "Edit Tenant" : "Add Tenant"}</h3>
 
             <form onSubmit={handleAddTenant}>
-              {["fullName", "roomNumber", "contactNumber", "email"].map(
+              {["fullName", "roomNumber"].map(
                 (field) => (
                   <div
                     key={field}
@@ -385,7 +372,7 @@ const Tenants = () => {
                           [field]: e.target.value,
                         })
                       }
-                      required={field !== "contactNumber" && field !== "email"}
+                      required
                     />
                   </div>
                 ),

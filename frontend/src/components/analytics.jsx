@@ -81,11 +81,11 @@ const Analytics = () => {
         if (p && p.paid) {
           monthTotals[idx].paid += 1;
           monthTotals[idx].paidAmount += rent;
-          monthTotals[idx].paidNames.push(t.fullName || t.email || t._id);
+          monthTotals[idx].paidNames.push(t.fullName || t._id);
         } else {
           monthTotals[idx].unpaid += 1;
           monthTotals[idx].unpaidAmount += rent;
-          monthTotals[idx].unpaidNames.push(t.fullName || t.email || t._id);
+          monthTotals[idx].unpaidNames.push(t.fullName || t._id);
         }
       });
     });
