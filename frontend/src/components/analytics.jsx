@@ -20,7 +20,9 @@ const Analytics = () => {
     setLoading(true);
     try {
       const api = await getApi();
-      const tRes = await api.get('/tenants');
+      // Request all tenants so moved-out or pending tenants with analytics fields
+      // (e.g. lastPaidMonth) are included in calculations.
+      const tRes = await api.get('/tenants?all=true');
       const pRes = await api.get('/payments');
       const tenantsData = tRes.data?.data ?? tRes.data ?? [];
       setTenants(tenantsData);

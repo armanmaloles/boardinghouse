@@ -61,7 +61,7 @@ const Tenants = () => {
     setLoading(true);
     try {
       const api = await getApi();
-      const res = await api.get("/tenants");
+      const res = await api.get("/tenants?all=true");
       setTenants(res.data.data);
     } catch (error) {
       if (error.response?.status === 401) {
@@ -424,14 +424,13 @@ const Tenants = () => {
 
               {movedOutWarning && (
                 <div style={{ color: "var(--danger)", marginTop: 6, fontSize: 13 }}>
-                  Warning: marking a tenant as "Moved Out" is permanent — they
-                  cannot be changed back to "Active" or "Pending".
+                  Warning: changing to "Moved out" is permanent it cannot be changed back to Active or Pending. Tenant's record will only be from move in month to last month paid.
                 </div>
               )}
 
               {pendingWarning && (
                 <div style={{ color: "var(--danger)", marginTop: 6, fontSize: 13 }}>
-                  Warning: changing status from "Active" to "Pending" is permanent — once you update, it cannot be changed back to "Active".
+                  Warning: changing to "Pending" is permanent it cannot be changed back to Active or Moved Out. Tenant's record will only be from move in month to last month paid.
                 </div>
               )}
 

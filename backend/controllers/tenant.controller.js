@@ -33,8 +33,13 @@ export const getTenants = async (req, res) => {
   try {
     const { userId } = req.auth();
 
-    // Return only active tenants sorted oldest -> newest by creation time
-    const tenants = await Tenant.find({ ownerId: userId, isActive: true }).sort({ createdAt: 1 });
+    // By default return only active tenants sorted oldest -> newest by creation time
+    // If query param `all=true` is present, return all tenants regardless of isActive
+    const returnAll = String(req.query.all).toLowerCase() === "true";
+    const query = { ownerId: userId };
+    if (!returnAll) query.isActive = true;
+
+    const tenants = await Tenant.find(query).sort({ createdAt: 1 });
 
     res.status(200).json({
       success: true,

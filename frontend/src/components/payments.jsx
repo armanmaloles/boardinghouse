@@ -76,13 +76,14 @@ const Payments = () => {
 
   if (loading) return <div style={{ padding: 12 }}>Loading...</div>;
 
+  // If there are no active tenants, inform the user and link to the tenant list
   if (!loading && tenants.length === 0) {
     return (
-      <div style={{ marginTop: 0 }}>
-        <h2 style={{ marginBottom: 10 }}>Payments</h2>
+      <div>
+        <h2 style={{ marginTop: 0, marginBottom: 10 }}>Payments</h2>
         <div style={{ padding: 16, border: "1px solid var(--border)", borderRadius: 8, background: "var(--card)" }}>
           <div style={{ fontWeight: 700, marginBottom: 8 }}>No active tenants</div>
-          <div style={{ color: "var(--muted)", marginBottom: 12 }}>There are no active tenants. Please add or activate a tenant in the Tenant List to manage payments.</div>
+          <div style={{ color: "var(--muted)", marginBottom: 12 }}>There are no active tenants. Add or activate tenants in the Tenant List to manage payments.</div>
         </div>
       </div>
     );
