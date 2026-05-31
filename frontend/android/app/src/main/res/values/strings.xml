@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BordingHouse</string>
+    <string name="title_activity_main">BordingHouse</string>
+    <string name="package_name">com.bordinghouse.app</string>
+    <string name="custom_url_scheme">com.bordinghouse.app</string>
+</resources>
