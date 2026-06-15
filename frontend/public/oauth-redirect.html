@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Redirecting…</title>
+  <style>body{font-family:system-ui,Segoe UI,Roboto,-apple-system,Helvetica,Arial;margin:24px;color:#111}a{color:#0366d6}</style>
+</head>
+<body>
+  <p>Redirecting to app… If nothing happens, tap the link below.</p>
+  <a id="fallback" href="#">Open app</a>
+  <script>
+    // This page is a secure https redirect target for OAuth providers.
+    // It immediately deep-links back to the app using the custom scheme.
+    (function(){
+      // Adjust the scheme/host to match your app's deep link (bordinghouse://oauth-callback)
+      const appScheme = 'bordinghouse://oauth-callback';
+      const qs = window.location.search || '';
+      const hash = window.location.hash || '';
+      const target = appScheme + qs + hash;
+
+      // Try to navigate to the app. Use replace to avoid adding an extra history entry.
+      window.location.replace(target);
+
+      // Fallback link for browsers that block automatic redirects.
+      const a = document.getElementById('fallback');
+      a.href = target;
+      a.textContent = 'Open app to complete sign-in';
+    })();
+  </script>
+</body>
+</html>
