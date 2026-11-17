@@ -15,11 +15,17 @@
 	--table-head-text: #ffffff;
 }
 
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
 body {
 	background: var(--surface);
 	color: var(--text);
-	margin: 0;
 	font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+	overflow-x: hidden;
 }
 
 .theme-dark {
@@ -66,4 +72,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .theme-dark input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(1) brightness(1.8);
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 15px;
+  }
+
+  button,
+  input,
+  select {
+    font-size: 15px;
+  }
 }
