@@ -17,21 +17,12 @@ const Dashboard = () => {
   }, [isSignedIn, navigate]);
 
   return (
-  <div className="dh-root" style={{ padding: 20 }}>
-    <div
-      className="dh-header"
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 16,
-      }}
-    >
-      <div style={{ display: "flex", gap: 4 }}>
+  <div className="dh-root">
+    <div className="dh-header">
+      <div className="dh-tabs">
         <button
           className={view === "tenants" ? "dh-action active" : "dh-action"}
           onClick={() => setView("tenants")}
-          style={view === "tenants" ? styles.activeBtn : styles.btn}
         >
           Tenants
         </button>
@@ -39,20 +30,18 @@ const Dashboard = () => {
         <button
           className={view === "payments" ? "dh-action active" : "dh-action"}
           onClick={() => setView("payments")}
-          style={view === "payments" ? styles.activeBtn : styles.btn}
         >
           Payments
         </button>
         <button
           className={view === "analytics" ? "dh-action active" : "dh-action"}
           onClick={() => setView("analytics")}
-          style={view === "analytics" ? styles.activeBtn : styles.btn}
         >
           Analytics
         </button>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div className="dh-user-bar">
         <ThemeToggle />
         <div className="dh-user" aria-label="user-menu">
           <UserButton />
@@ -65,24 +54,6 @@ const Dashboard = () => {
     {view === "analytics" && <Analytics />}
   </div>
 );
-};
-
-const styles = {
-  btn: {
-    padding: "8px 12px",
-    border: "1px solid var(--border)",
-    borderRadius: 8,
-    background: "var(--card)",
-    cursor: "pointer",
-  },
-  activeBtn: {
-    padding: "8px 12px",
-    border: "1px solid var(--primary)",
-    borderRadius: 8,
-    background: "var(--primary)",
-    color: "var(--on-primary)",
-    cursor: "pointer",
-  },
 };
 
 const ThemeToggle = () => {

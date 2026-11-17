@@ -193,12 +193,11 @@ const Tenants = () => {
   if (error) return <div style={{ color: "red", textAlign: "center", padding: 50 }}>{error}</div>;
 
   return (
-    <div className="tenant-list-wrapper" style={{ padding: "12px 5px", background: "var(--surface)" }}>
-      <div className="tenant-list-header" style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
+    <div style={{ padding: "12px 5px", background: "var(--surface)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 20 }}>
         <h2 style={{ margin: 0 }}>Tenant List</h2>
         <button
-          className="tenant-add-btn"
-          style={{ background: "var(--primary)", color: "var(--on-primary)", border: "none", padding: "6px 10px" }}
+          style={{ background: "var(--primary)", color: "var(--on-primary)", border: "none", padding: "8px 12px", borderRadius: 8, flexShrink: 0 }}
           onClick={() => setShowModal(true)}
         >
           + Add Tenant
@@ -209,7 +208,6 @@ const Tenants = () => {
         <p>No tenants found.</p>
       ) : (
         <div
-          className="tenant-grid"
           style={{
             display: "grid",
             gap: 12,
@@ -222,10 +220,10 @@ const Tenants = () => {
           }}
         >
           {tenants.map((tenant) => (
-            <div key={tenant._id} className="tenant-card" style={{ background: "var(--card)", padding: 12, borderRadius: 10 }}>
-              <div className="tenant-card-top" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 style={{ margin: 0 }}>{tenant.fullName}</h3>
-                <div className="tenant-meta" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div key={tenant._id} style={{ background: "var(--card)", padding: 12, borderRadius: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <h3 style={{ margin: 0, flex: 1, minWidth: 0 }}>{tenant.fullName}</h3>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
                   <span
                     style={{
                       padding: "3px 8px",
@@ -237,7 +235,7 @@ const Tenants = () => {
                   >
                     {tenant.status}
                   </span>
-                  <div className="tenant-actions" style={{ display: "flex", gap: 6, marginTop: 0 }}>
+                  <div style={{ display: "flex", gap: 6, marginTop: 0 }}>
                     <button
                       onClick={() => handleEdit(tenant)}
                       aria-label="Edit tenant"

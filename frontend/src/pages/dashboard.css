@@ -1,8 +1,7 @@
 .dh-root {
-  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  box-sizing: border-box;
+  padding: 20px;
 }
 
 .dh-header {
@@ -10,85 +9,47 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
-.dh-left { display: flex; align-items: center; }
-.dh-user { display: flex; align-items: center; }
-
-.dh-action {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: all 0.2s ease;
+.dh-tabs,
+.dh-user-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.dh-action.active {
-  background: var(--primary);
-  color: var(--on-primary);
-  border-color: var(--primary);
+.dh-tabs {
+  flex-wrap: wrap;
 }
+
+.dh-left{display:flex;align-items:center}
+.dh-user{display:flex;align-items:center}
+.dh-action{
+  padding:8px 12px;
+  border-radius:8px;
+  background:var(--card);
+  border:1px solid var(--border);
+  cursor:pointer;
+  line-height:1.2;
+  white-space: nowrap;
+}
+.dh-action.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 
 .dh-user > * { 
   transform: scale(1.15);
   transform-origin: center right;
 }
-
-.dh-user button, .dh-user [role="button"] {
-  min-height: 44px;
-  min-width: 44px;
-  border-radius: 8px;
+.dh-user button, .dh-user [role="button"]{
+  min-height:44px;
+  min-width:44px;
+  border-radius:8px;
 }
 
-.tenant-list-wrapper {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.tenant-list-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.tenant-list-header h2 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.1;
-}
-
-.tenant-add-btn {
-  white-space: nowrap;
-}
-
-.tenant-card {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.tenant-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.tenant-meta {
-  flex-shrink: 0;
-}
-
-.tenant-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 0;
-}
-
-@media (max-width: 600px) {
+@media (max-width: 480px){
   .dh-root {
-    padding: 12px !important;
+    padding: 12px 12px 20px;
   }
 
   .dh-header {
@@ -96,92 +57,30 @@
     gap: 10px;
   }
 
-  .dh-header > div:first-child {
-    display: flex;
-    flex-wrap: wrap;
+  .dh-tabs {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
 
   .dh-action {
-    flex: 1 1 30%;
-    min-width: 0;
-    font-size: 13px;
+    width: 100%;
     padding: 10px 8px;
     border-radius: 10px;
+    font-size: 0.9rem;
     text-align: center;
   }
 
-  .dh-user {
-    margin-left: auto;
-  }
-
-  .tenant-list-header {
-    align-items: flex-start;
-  }
-
-  .tenant-list-header h2 {
-    font-size: clamp(1.9rem, 8vw, 2.5rem);
-  }
-
-  .tenant-add-btn {
+  .dh-user-bar {
     width: 100%;
-    justify-content: center;
-  }
-
-  .tenant-card-top {
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .tenant-meta {
-    align-items: flex-start;
+    justify-content: flex-end;
   }
 }
 
-@media (max-width: 420px) {
-  .dh-header {
-    padding: 8px 0;
-  }
-
-  .dh-action {
-    font-size: 12px;
-    padding: 8px 6px;
-    border-radius: 8px;
-  }
-
-  .dh-user > * {
-    transform: scale(1.05);
-  }
-
-  .tenant-list-header h2 {
-    font-size: 2rem;
-  }
-
-  .tenant-card {
-    padding: 10px !important;
-  }
-}
-
-@media (max-width: 360px) {
-  .dh-header { gap: 8px; }
-
-  .dh-action {
-    font-size: 11px;
-    padding: 7px 5px;
-    border-radius: 7px;
-  }
-
+@media (max-width: 360px){
+  .dh-header{gap:8px}
+  .dh-action{font-size:0.8rem;padding:8px 6px;border-radius:8px}
   .dh-user > * { transform: scale(1); }
-
-  .tenant-card-top {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .tenant-meta {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 
