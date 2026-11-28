@@ -24,14 +24,14 @@ Download `app-debug.apk` for the Android mobile demo.
   - Paid
   - Unpaid
 
+
 ### 📊 Income Reports
-- View monthly and yearly income reports.
+- View monthly/yearly income reports.
 - Monitor rental collections.
 - Track payment history.
 
 ### 📱 Mobile Application
 - Android application powered by Capacitor.
-- Developed and built using Android Studio.
 - Access the system through a mobile-friendly interface.
 - Supports deployment as an Android APK.
 
