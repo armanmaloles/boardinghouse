@@ -64,7 +64,7 @@ function Login() {
               </button>
             </SignedIn>
 
-            <a className="btn-hero btn-download" href="/boarding-house.apk" download>
+            <a className="btn-hero btn-download" href="/app-debug.apk" download>
               Download APK
             </a>
           </div>
