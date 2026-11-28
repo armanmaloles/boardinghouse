@@ -52,20 +52,22 @@ function Login() {
             Track tenants, generate monthly bills, and monitor payments — all in one system.
           </p>
 
-          <SignedOut>
-            <SignUpButton mode="modal">
-              <button className="btn-hero">Get Started</button>
-            </SignUpButton>
-          </SignedOut>
+          <div className="hero-actions">
+          
 
-          <SignedIn>
-            <button
-              className="btn-hero"
-              onClick={() => navigate("/dashboard")}
-            >
-              Go to Dashboard
-            </button>
-          </SignedIn>
+            <SignedIn>
+              <button
+                className="btn-hero"
+                onClick={() => navigate("/dashboard")}
+              >
+                Go to Dashboard
+              </button>
+            </SignedIn>
+
+            <a className="btn-hero btn-download" href="/boarding-house.apk" download>
+              Download APK
+            </a>
+          </div>
         </div>
       </section>
 
