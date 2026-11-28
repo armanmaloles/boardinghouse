@@ -15,10 +15,16 @@
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
-    "inngest": "^3.52.3",
+    "inngest": "^4.27.0",
     "mongodb": "^7.1.0",
     "mongoose": "^9.2.1",
     "node-cron": "^4.2.1",
     "nodemon": "^3.1.11"
+  },
+  "overrides": {
+    "inngest": {
+      "zod": "^4.6.7"
+    },
+    "gaxios": "^7.3.1"
   }
 }
