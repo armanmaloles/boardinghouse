@@ -16,6 +16,10 @@ app.use(clerkMiddleware())
 const PORT = process.env.PORT || 5000;
 
 app.use(express.json()); 
+app.get("/", (_req, res) => {
+  res.send("Backend is up and running");
+});
+
 app.use("/api/tenants", tenantRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/inngest", serve({ client: inngest, functions }));
